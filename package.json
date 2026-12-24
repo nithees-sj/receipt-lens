@@ -1,0 +1,21 @@
+{
+  "name": "receipt-lens",
+  "private": true,
+  "description": "Serverless AI bill scanner on AWS",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "web",
+    "tests"
+  ],
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
+  },
+  "devDependencies": {
+    "eslint": "10.17.0"
+  }
+}

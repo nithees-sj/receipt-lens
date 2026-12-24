@@ -1,0 +1,59 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(27 33 54 / 0.45);
+}
+
+.modal {
+  width: min(32rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  background: var(--paper);
+  border-top: 6px solid var(--carbon);
+  box-shadow: 0 8px 0 -4px var(--rule);
+}
+
+.dialog {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  outline: none;
+}
+
+.dialog h2 {
+  font-size: var(--text-xl);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay[data-entering] {
+    animation: fade var(--duration-medium) var(--ease-out);
+  }
+
+  .modal[data-entering] {
+    animation: rise var(--duration-medium) var(--ease-out);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}

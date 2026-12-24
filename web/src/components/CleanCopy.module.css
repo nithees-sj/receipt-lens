@@ -1,0 +1,152 @@
+.sheet {
+  container-type: inline-size;
+  position: relative;
+  padding: var(--space-5) var(--space-4) var(--space-5);
+  border-top: 2px dashed var(--rule-strong);
+  box-shadow: var(--edge);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--carbon);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet[data-paper='white'] {
+  background: var(--paper);
+}
+
+.sheet[data-paper='yellow'] {
+  background: var(--copy-yellow);
+}
+
+.sheet[data-paper='pink'] {
+  background: var(--copy-pink);
+}
+
+.head {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  margin-bottom: var(--space-3);
+}
+
+.shop {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.missing {
+  font-style: italic;
+}
+
+.rule {
+  border: 0;
+  border-top: 1.5px dashed currentColor;
+  margin: var(--space-2) 0;
+  opacity: 0.6;
+}
+
+.double {
+  border: 0;
+  border-top: 4px double currentColor;
+  margin: var(--space-2) 0;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.line > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.line > :last-child {
+  flex: none;
+  text-align: right;
+}
+
+.quantity {
+  opacity: 0.8;
+}
+
+.included {
+  opacity: 0.8;
+}
+
+.total {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'label stamp amount';
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.totalLabel {
+  grid-area: label;
+}
+
+.totalAmount {
+  grid-area: amount;
+  text-align: right;
+}
+
+.stampSlot {
+  grid-area: stamp;
+  justify-self: center;
+}
+
+/* On a narrow copy the stamp gets its own row, so the total stays on one line. */
+@container (max-width: 25rem) {
+  .total {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label amount'
+      'stamp stamp';
+  }
+
+  .stampSlot {
+    justify-self: end;
+    margin-top: var(--space-1);
+  }
+}
+
+.difference {
+  margin-top: var(--space-2);
+}
+
+.marked {
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  font-weight: 700;
+}
+
+.printing .lines > li,
+.printing .head,
+.printing .rule,
+.printing .double,
+.printing .total,
+.printing .difference {
+  animation: print 160ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--step, 40ms));
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}

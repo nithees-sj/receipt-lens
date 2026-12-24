@@ -1,0 +1,139 @@
+.detail {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: var(--space-4) var(--space-6) var(--space-7);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target);
+}
+
+.back {
+  display: none;
+}
+
+.position {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.head h1 {
+  font-size: var(--text-xl);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  color: var(--ink-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.step {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* Wide enough for the clean copy and the photo side by side, so they can be compared. */
+@container (min-width: 46rem) {
+  .body[data-copy='true'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .body[data-copy='true'] .photo {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+.reasons {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.waiting {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  background: var(--copy-yellow);
+  border-top: 2px dashed var(--rule-strong);
+  box-shadow: var(--edge);
+}
+
+.explain {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin-top: var(--space-2);
+}
+
+.how {
+  border-top: var(--border);
+  padding-top: var(--space-3);
+}
+
+.how summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+  color: var(--carbon);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+.facts dt {
+  color: var(--ink-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 63.99rem) {
+  .detail {
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+
+  .back {
+    display: inline-flex;
+    margin-left: calc(-1 * var(--space-3));
+  }
+
+  .position {
+    display: none;
+  }
+}

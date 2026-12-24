@@ -1,0 +1,111 @@
+.group {
+  margin: 0;
+  padding: 0;
+}
+
+.day {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  background: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--ink-muted);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: start;
+  min-height: 4rem;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--rule);
+  border-left: 4px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+  outline-offset: -3px;
+}
+
+.row[data-paper='white'] {
+  background: var(--paper);
+}
+
+.row[data-paper='yellow'] {
+  background: var(--copy-yellow);
+}
+
+.row[data-paper='pink'] {
+  background: var(--copy-pink);
+}
+
+.row[data-hovered] .shop {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.row[aria-current='page'] {
+  border-left-color: var(--carbon);
+}
+
+.shop {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.missing {
+  font-style: italic;
+  font-weight: var(--weight-regular);
+}
+
+.sample {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.amount {
+  font-weight: var(--weight-semibold);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.progress {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: rgb(27 33 54 / 0.12);
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--carbon);
+  transition: width var(--duration-medium) linear;
+}

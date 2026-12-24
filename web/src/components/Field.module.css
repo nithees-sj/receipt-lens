@@ -1,0 +1,136 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.error {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--alert);
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border: var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+}
+
+.input[data-focused],
+.select[data-focus-visible] {
+  outline: 3px solid var(--carbon);
+  outline-offset: 0;
+  border-color: var(--carbon);
+}
+
+.input[data-invalid] {
+  border-color: var(--alert);
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.select span[data-placeholder] {
+  color: var(--ink-muted);
+}
+
+.popover {
+  min-width: var(--trigger-width);
+  max-height: 20rem;
+  overflow: auto;
+  background: var(--paper);
+  border: var(--border-strong);
+  border-radius: var(--radius-control);
+  box-shadow: 0 6px 0 -3px var(--rule);
+}
+
+.listbox {
+  padding: var(--space-1);
+  outline: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+}
+
+.option[data-focused] {
+  background: var(--carbon-wash);
+}
+
+.option[data-selected] {
+  font-weight: var(--weight-semibold);
+  color: var(--carbon);
+}
+
+.search {
+  position: relative;
+}
+
+.search svg {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search .input {
+  padding-left: 2.5rem;
+}
+
+.search .input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: var(--target);
+  height: var(--target);
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.search[data-empty] .clear {
+  display: none;
+}

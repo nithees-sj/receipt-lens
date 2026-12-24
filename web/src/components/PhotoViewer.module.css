@@ -1,0 +1,50 @@
+.viewer {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.zoom {
+  min-width: 3.5rem;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-height: min(70dvh, 44rem);
+  overflow: auto;
+  background: #2b3147;
+  outline-offset: 2px;
+}
+
+.canvas {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+
+.canvas img {
+  position: absolute;
+  max-width: none;
+  transform-origin: center;
+  transition: transform var(--duration-medium) var(--ease-out);
+}
+
+.placeholder {
+  margin: auto;
+  padding: var(--space-5);
+  color: var(--paper);
+  text-align: center;
+}

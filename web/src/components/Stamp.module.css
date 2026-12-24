@@ -1,0 +1,48 @@
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.1rem 0.6rem 0.15rem;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  /* 20 px bold counts as large text, which keeps green readable on pink paper. */
+  font-size: 1.25rem;
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  mix-blend-mode: multiply;
+}
+
+.addsUp {
+  color: var(--stamp-green);
+}
+
+.off {
+  color: var(--ink);
+}
+
+.note {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.land {
+  animation: land 320ms var(--ease-stamp) both;
+  animation-delay: var(--stamp-delay, 0ms);
+}
+
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.8);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}

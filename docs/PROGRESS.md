@@ -7,7 +7,7 @@ This file lets a new chat carry on from the repo alone. Read it first, then [PLA
 | Stage | Status | Notes |
 |---|---|---|
 | 1. Plan | Done | [PLAN.md](PLAN.md): gaps and choices (G1 to G46), data model, API, screens |
-| 2. Design | Not started | |
+| 2. Design | Done | Every screen on mock data; [design/REVIEW.md](design/REVIEW.md): two review rounds, 202 of 202 checks pass |
 | 3. Backend | Not started | |
 | 4. Connect | Not started | |
 | 5. AWS | Not started | Needs the GitHub repo name from the owner |
@@ -15,7 +15,21 @@ This file lets a new chat carry on from the repo alone. Read it first, then [PLA
 | 7. Hand over | Not started | Needs the owner's name for README and RESUME |
 | 8. Go live | Not started | Needs the owner to run setup and press deploy |
 
-Next step: Stage 2. Build the design system, every screen backed by MSW fixtures, and the sample bill generator.
+Next step: Stage 3. Build the backend: pure modules first (money, dates, total check, states, limits), then the Bedrock reader, handlers, moto integration tests, OpenAPI export, and generated web types to replace `web/src/api/types.ts`.
+
+## How to run what exists
+
+- Web app on mock data, no backend: `npm run dev:mock --workspace web`, then open `http://localhost:5173/?scenario=guest`. Scenarios: `guest`, `empty`, `states`, `long`, `error`, `loading`, `limit`, `slow`, `upload-stops`, `measured`, `guests-full`. Add `&session=guest` or `&session=member` to start signed in.
+- Design review (screenshots, axe, overflow): `npm run design --workspace tests`. README screenshots: `npm run screenshots --workspace tests`.
+- Web checks: `npx tsc -b`, `npx eslint . --max-warnings 0`, `npx prettier --check .`, `npx vitest run` (all in `web/`).
+- Sample bills: `.tools/uv-venv/bin/uv run --project api python -m tests.bills.generate`; tests: `.tools/uv-venv/bin/uv run --project api pytest tests/bills tests/fonts`.
+
+## Notes for later stages
+
+- Stage 3: the mock in `web/src/mocks/` follows PLAN.md's API. Keep the real API's names and error codes the same (`duplicate_photo`, `limit_reached`, `version_conflict`, `still_reading`, `guests_full`), or update the mock with it. Biggest shops counts only shops with a positive total.
+- Stage 4: Lighthouse mobile on the local production build of the start page measured performance 97, accessibility 100, best practices 100, LCP 2.6 s, CLS 0 (local `vite preview`, not the live site). The main chunk is 560 kB (178 kB gzipped). If LCP stays above 2.5 s with real headers, pre-render the start page or split the signed-in shell.
+- Stage 8: `docs/screenshots/design-preview/` shows the mock build with sample data. Replace with live screenshots and say so in the README until then.
+- `exactOptionalPropertyTypes` is off in `web/tsconfig.app.json`: React Aria's prop types reject `undefined` for optional props under it (40 errors). `strict` and `noUncheckedIndexedAccess` stay on.
 
 ## Decisions made with the owner
 
@@ -66,3 +80,4 @@ These come from the owner's brief. Keep them.
 ## Log
 
 - 24 Dec 2026, Stage 1: checked the workspace and the current AWS, GitHub and Terraform docs; wrote PLAN.md; set up git.
+- 24 Dec 2026, Stage 2: design tokens, components and all screens; mock API with scenarios; sample bill generator with 8 guest, 4 try and 2 edge photos; design review in two rounds (found and fixed a session-on-reload bug and a desktop list overflow bug); curated design-preview screenshots.

@@ -1,0 +1,70 @@
+/*
+ * Every design value lives here. The idea is the carbon-copy bill book: white
+ * originals, yellow and pink copies, carbon-blue writing. Paper colour carries
+ * the state of a bill, so yellow and pink are used for nothing else.
+ */
+:root {
+  /* Colours */
+  --paper: #ffffff;
+  --desk: #e9edf5;
+  --carbon: #22348f;
+  --ink: #1b2136;
+  --copy-yellow: #fce9a3;
+  --copy-pink: #f8d0da;
+  --stamp-green: #17734a;
+
+  /* Supporting tints of ink. Muted text keeps at least 5.5:1 on every paper. */
+  --ink-muted: #4a5270;
+  --rule: #c3cad9;
+  --rule-strong: #6b7390;
+  --carbon-wash: #dfe4f3;
+  /* Errors in forms only. Bills that failed use pink paper instead. */
+  --alert: #a3203f;
+
+  /* Type */
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Sometype Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.75rem;
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* Space, on a 4 px grid expressed in rem so it grows with the text */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Shape. Paper has sharp corners; controls are only slightly rounded. */
+  --radius-paper: 1px;
+  --radius-control: 4px;
+  --edge: 0 1px 0 var(--rule), 0 3px 0 -1px var(--paper), 0 3px 0 0 var(--rule);
+  --border: 1px solid var(--rule);
+  --border-strong: 1.5px solid var(--rule-strong);
+
+  /* Size */
+  --target: 2.75rem;
+  --list-width: 27rem;
+  --header-height: 3.75rem;
+  --content-width: 76rem;
+  --reading-width: 38rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-stamp: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --duration-fast: 120ms;
+  --duration-medium: 220ms;
+}

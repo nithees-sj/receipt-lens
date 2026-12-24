@@ -1,0 +1,578 @@
+{
+  "samples": [
+    {
+      "sampleId": "guest-01",
+      "set": "guest",
+      "photo": "samples/guest/01-shree-ganesh-kirana.jpg",
+      "photoHash": "649b39e332cf22df2d3b234b23cb11fb016b237b23bb25fb26fb06cb07cb17ff",
+      "shopName": "Shree Ganesh Kirana Stores",
+      "billDate": "2026-12-21",
+      "billDateRaw": "21/12/2026",
+      "currency": "INR",
+      "category": "Groceries",
+      "items": [
+        {
+          "description": "Toor dal 1 kg",
+          "quantity": "1",
+          "amountMinor": 16500
+        },
+        {
+          "description": "Basmati rice 5 kg",
+          "quantity": "1",
+          "amountMinor": 54500
+        },
+        {
+          "description": "Sunflower oil 1 L",
+          "quantity": "2",
+          "amountMinor": 30400
+        },
+        {
+          "description": "Atta 10 kg",
+          "quantity": "1",
+          "amountMinor": 38900
+        },
+        {
+          "description": "Sugar 1 kg",
+          "quantity": "2",
+          "amountMinor": 9200
+        },
+        {
+          "description": "Tea powder 500 g",
+          "quantity": "1",
+          "amountMinor": 26000
+        },
+        {
+          "description": "Bath soap 4 pc",
+          "quantity": "1",
+          "amountMinor": 12800
+        },
+        {
+          "description": "Haldi 100 g",
+          "quantity": "1",
+          "amountMinor": 3250
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "tax",
+          "label": "CGST 2.5%",
+          "amountMinor": 4561
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 2.5%",
+          "amountMinor": 4560
+        },
+        {
+          "kind": "round_off",
+          "label": "Round off",
+          "amountMinor": -50
+        }
+      ],
+      "totalMinor": 191500,
+      "taxMode": "included"
+    },
+    {
+      "sampleId": "guest-02",
+      "set": "guest",
+      "photo": "samples/guest/02-annapurna-tiffin-centre.jpg",
+      "photoHash": "b52690d608431d2b04772c6f086f01ad012f006f20ff20ef032b03bf33059c93",
+      "shopName": "Annapurna Tiffin Centre",
+      "billDate": "2026-12-20",
+      "billDateRaw": "20/12/2026",
+      "currency": "INR",
+      "category": "Food",
+      "items": [
+        {
+          "description": "Masala dosa",
+          "quantity": "2",
+          "amountMinor": 18000
+        },
+        {
+          "description": "Idli (2 pc)",
+          "quantity": "1",
+          "amountMinor": 5000
+        },
+        {
+          "description": "Ven pongal",
+          "quantity": "1",
+          "amountMinor": 7500
+        },
+        {
+          "description": "Filter coffee",
+          "quantity": "3",
+          "amountMinor": 9000
+        },
+        {
+          "description": "Medu vada",
+          "quantity": "2",
+          "amountMinor": 5000
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "tax",
+          "label": "CGST 2.5%",
+          "amountMinor": 1113
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 2.5%",
+          "amountMinor": 1113
+        },
+        {
+          "kind": "round_off",
+          "label": "Round off",
+          "amountMinor": -26
+        }
+      ],
+      "totalMinor": 46700,
+      "taxMode": "added"
+    },
+    {
+      "sampleId": "guest-03",
+      "set": "guest",
+      "photo": "samples/guest/03-kaveri-medicals.jpg",
+      "photoHash": "88cb248320b320b7210b20ab246f226f21cb00db04bb208a22cb1edb1cda84bc",
+      "shopName": "Kaveri Medicals",
+      "billDate": "2026-12-18",
+      "billDateRaw": "18/12/2026",
+      "currency": "INR",
+      "category": "Health",
+      "items": [
+        {
+          "description": "Paracetamol 650 (15)",
+          "quantity": "2",
+          "amountMinor": 6100
+        },
+        {
+          "description": "Cough syrup 100 ml",
+          "quantity": "1",
+          "amountMinor": 11800
+        },
+        {
+          "description": "Vitamin C tablets",
+          "quantity": "1",
+          "amountMinor": 19900
+        },
+        {
+          "description": "Antiseptic liquid",
+          "quantity": "1",
+          "amountMinor": 9600
+        },
+        {
+          "description": "Bandage roll",
+          "quantity": "2",
+          "amountMinor": 7000
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "discount",
+          "label": "Discount 10%",
+          "amountMinor": 5440
+        },
+        {
+          "kind": "tax",
+          "label": "CGST 6%",
+          "amountMinor": 2623
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 6%",
+          "amountMinor": 2623
+        },
+        {
+          "kind": "round_off",
+          "label": "Round off",
+          "amountMinor": 40
+        }
+      ],
+      "totalMinor": 49000,
+      "taxMode": "included"
+    },
+    {
+      "sampleId": "guest-04",
+      "set": "guest",
+      "photo": "samples/guest/04-lakeview-stationers.jpg",
+      "photoHash": "75cab118333d349b23330d9b25eb206b236b21eb21bb30db225b1283ba6c924d",
+      "shopName": "Lakeview Stationers",
+      "billDate": "2026-12-16",
+      "billDateRaw": "16/12/2026",
+      "currency": "INR",
+      "category": "Shopping",
+      "items": [
+        {
+          "description": "Notebook A4 200 pg",
+          "quantity": "4",
+          "amountMinor": 34000
+        },
+        {
+          "description": "Gel pens (10)",
+          "quantity": "2",
+          "amountMinor": 24000
+        },
+        {
+          "description": "Geometry box",
+          "quantity": "1",
+          "amountMinor": 14500
+        },
+        {
+          "description": "Art paper sheet",
+          "quantity": "20",
+          "amountMinor": 12000
+        },
+        {
+          "description": "Glue stick",
+          "quantity": "3",
+          "amountMinor": 7500
+        }
+      ],
+      "adjustments": [],
+      "totalMinor": 93200,
+      "taxMode": "none"
+    },
+    {
+      "sampleId": "guest-05",
+      "set": "guest",
+      "photo": "samples/guest/05-sahyadri-travels.jpg",
+      "photoHash": "58d54a4d86dc067f0327266f0c2d083f20cb24cb224b207b24a32407249c9299",
+      "shopName": "Sahyadri Travels",
+      "billDate": "2026-11-26",
+      "billDateRaw": "26/11/2026",
+      "currency": "INR",
+      "category": "Travel",
+      "items": [
+        {
+          "description": "Nashik-Pune AC sleeper",
+          "quantity": "2",
+          "amountMinor": 130000
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "charge",
+          "label": "Booking fee",
+          "amountMinor": 4000
+        },
+        {
+          "kind": "tax",
+          "label": "GST 5%",
+          "amountMinor": 6500
+        }
+      ],
+      "totalMinor": 140500,
+      "taxMode": "added"
+    },
+    {
+      "sampleId": "guest-06",
+      "set": "guest",
+      "photo": "samples/guest/06-hill-road-home-centre.jpg",
+      "photoHash": "4c253c89186a08eb228b0047016f223b0273086b20fb2c1b2213426354c524aa",
+      "shopName": "Hill Road Home Centre",
+      "billDate": "2026-12-09",
+      "billDateRaw": "09/12/2026",
+      "currency": "INR",
+      "category": "Home",
+      "items": [
+        {
+          "description": "Return: kadai 28 cm",
+          "quantity": "1",
+          "amountMinor": -149900
+        },
+        {
+          "description": "Return: steel ladle",
+          "quantity": "1",
+          "amountMinor": -19900
+        }
+      ],
+      "adjustments": [],
+      "totalMinor": -169800,
+      "taxMode": "none"
+    },
+    {
+      "sampleId": "guest-07",
+      "set": "guest",
+      "photo": "samples/guest/07-terminal-two-duty-free.jpg",
+      "photoHash": "5e5d294d5b58047b246b26430cef216f206f0377266f268b249339ca5193b0b6",
+      "shopName": "Terminal Two Duty Free",
+      "billDate": "2026-12-05",
+      "billDateRaw": "05/12/2026",
+      "currency": "USD",
+      "category": "Shopping",
+      "items": [
+        {
+          "description": "Chocolate gift box",
+          "quantity": "2",
+          "amountMinor": 3700
+        },
+        {
+          "description": "Perfume 50 ml",
+          "quantity": "1",
+          "amountMinor": 6400
+        },
+        {
+          "description": "Keychain",
+          "quantity": "3",
+          "amountMinor": 1350
+        }
+      ],
+      "adjustments": [],
+      "totalMinor": 11450,
+      "taxMode": "none"
+    },
+    {
+      "sampleId": "guest-08",
+      "set": "guest",
+      "photo": "samples/guest/08-kshitij-broadband.jpg",
+      "photoHash": "a1b2a5a0275b241b263b027b036b124b00cb20ff447f4cdf0dc60106b189148e",
+      "shopName": "Kshitij Broadband",
+      "billDate": "2026-11-28",
+      "billDateRaw": "28/11/2026",
+      "currency": "INR",
+      "category": "Bills and utilities",
+      "items": [
+        {
+          "description": "Fibre 100 Mbps, Dec",
+          "quantity": "1",
+          "amountMinor": 69900
+        },
+        {
+          "description": "Static IP add-on",
+          "quantity": "1",
+          "amountMinor": 10000
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "tax",
+          "label": "CGST 9%",
+          "amountMinor": 7191
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 9%",
+          "amountMinor": 7191
+        },
+        {
+          "kind": "round_off",
+          "label": "Round off",
+          "amountMinor": 18
+        }
+      ],
+      "totalMinor": 94300,
+      "taxMode": "added"
+    },
+    {
+      "sampleId": "try-01",
+      "set": "try",
+      "photo": "samples/try/01-nandini-fruits.jpg",
+      "photoHash": "3a0d536701bf1adb03db01fb232b234b256b186b134f226f186f0a7b4eb65323",
+      "shopName": "Nandini Fruits and Vegetables",
+      "billDate": "2026-12-22",
+      "billDateRaw": "22/12/2026",
+      "currency": "INR",
+      "category": "Groceries",
+      "items": [
+        {
+          "description": "Bananas (dozen)",
+          "quantity": "1",
+          "amountMinor": 6000
+        },
+        {
+          "description": "Apples 1 kg",
+          "quantity": "1",
+          "amountMinor": 18000
+        },
+        {
+          "description": "Tomatoes",
+          "quantity": "2 kg",
+          "amountMinor": 6000
+        },
+        {
+          "description": "Onions",
+          "quantity": "3 kg",
+          "amountMinor": 10500
+        },
+        {
+          "description": "Coriander bunch",
+          "quantity": "1",
+          "amountMinor": 1500
+        },
+        {
+          "description": "Green chillies 250 g",
+          "quantity": "1",
+          "amountMinor": 2000
+        }
+      ],
+      "adjustments": [],
+      "totalMinor": 44000,
+      "taxMode": "none"
+    },
+    {
+      "sampleId": "try-02",
+      "set": "try",
+      "photo": "samples/try/02-gulmohar-sweets.jpg",
+      "photoHash": "4da6394b0d3e263e033b097a10db08ca196a039b43cb00fa085b336f92d31ae6",
+      "shopName": "Gulmohar Sweets",
+      "billDate": "2026-12-19",
+      "billDateRaw": "19/12/2026",
+      "currency": "INR",
+      "category": "Food",
+      "items": [
+        {
+          "description": "Kaju katli 500 g",
+          "quantity": "1",
+          "amountMinor": 48000
+        },
+        {
+          "description": "Motichoor laddoo 1 kg",
+          "quantity": "1",
+          "amountMinor": 42000
+        },
+        {
+          "description": "Samosa",
+          "quantity": "6",
+          "amountMinor": 10800
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "tax",
+          "label": "CGST 2.5%",
+          "amountMinor": 2520
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 2.5%",
+          "amountMinor": 2520
+        },
+        {
+          "kind": "round_off",
+          "label": "Round off",
+          "amountMinor": -40
+        }
+      ],
+      "totalMinor": 105800,
+      "taxMode": "added"
+    },
+    {
+      "sampleId": "try-03",
+      "set": "try",
+      "photo": "samples/try/03-thakur-dhaba.jpg",
+      "photoHash": "a95319fc0e9f26932c330dfb25eb336b21eb243b024b12cb31fb084b8002a583",
+      "shopName": "Thakur Dhaba",
+      "billDate": "2026-12-14",
+      "billDateRaw": "14/12/2026",
+      "currency": "INR",
+      "category": "Food",
+      "items": [
+        {
+          "description": "Amritsari kulcha",
+          "quantity": "4",
+          "amountMinor": 28000
+        },
+        {
+          "description": "Dal makhani",
+          "quantity": "1",
+          "amountMinor": 22000
+        },
+        {
+          "description": "Paneer tikka",
+          "quantity": "1",
+          "amountMinor": 26000
+        },
+        {
+          "description": "Sweet lassi",
+          "quantity": "2",
+          "amountMinor": 16000
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "charge",
+          "label": "Service charge 5%",
+          "amountMinor": 4600
+        },
+        {
+          "kind": "tax",
+          "label": "CGST 2.5%",
+          "amountMinor": 2415
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 2.5%",
+          "amountMinor": 2415
+        },
+        {
+          "kind": "round_off",
+          "label": "Round off",
+          "amountMinor": -30
+        }
+      ],
+      "totalMinor": 101400,
+      "taxMode": "added"
+    },
+    {
+      "sampleId": "try-04",
+      "set": "try",
+      "photo": "samples/try/04-neelgiri-hardware.jpg",
+      "photoHash": "cb32300b30cb1393046b24ab20af302f121b031b032b226f064b0c8f0c719aeb",
+      "shopName": "Neelgiri Hardware",
+      "billDate": "2026-12-11",
+      "billDateRaw": "11/12/2026",
+      "currency": "INR",
+      "category": "Home",
+      "items": [
+        {
+          "description": "PVC pipe 1 in, 3 m",
+          "quantity": "4",
+          "amountMinor": 38000
+        },
+        {
+          "description": "Wall putty 5 kg",
+          "quantity": "1",
+          "amountMinor": 41000
+        },
+        {
+          "description": "Paint brush 2 in",
+          "quantity": "2",
+          "amountMinor": 13000
+        },
+        {
+          "description": "Screws (box of 50)",
+          "quantity": "1",
+          "amountMinor": 9000
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "tax",
+          "label": "CGST 9%",
+          "amountMinor": 7704
+        },
+        {
+          "kind": "tax",
+          "label": "SGST 9%",
+          "amountMinor": 7703
+        }
+      ],
+      "totalMinor": 101000,
+      "taxMode": "included"
+    }
+  ],
+  "edge": [
+    {
+      "sampleId": "edge-01",
+      "photo": "samples/edge/01-not-a-bill.jpg",
+      "photoHash": "291b035b227b0e7b3c4b24db28db309b231b224f326723270e7b2c5b085bdba0",
+      "result": "not_bill"
+    },
+    {
+      "sampleId": "edge-02",
+      "photo": "samples/edge/02-two-bills.jpg",
+      "photoHash": "c49b22d601cb586313bc2363035b0b5b035b0b1b227f2469176b982ca509e755",
+      "result": "two_bills"
+    }
+  ]
+}

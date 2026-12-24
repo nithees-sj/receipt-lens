@@ -1,0 +1,128 @@
+/* Bars by category: one hue, thin marks, value at the tip in text ink. */
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+}
+
+.barLabel {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.barTrack {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.barFill {
+  flex: none;
+  height: 12px;
+  min-width: 2px;
+  background: var(--carbon);
+  border-radius: 0 4px 4px 0;
+}
+
+.barValue {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Columns by day */
+.days {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.plot {
+  position: relative;
+}
+
+.plot svg {
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--ink-muted);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.column {
+  fill: var(--carbon);
+}
+
+.hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.hit:hover + .column,
+.column.active {
+  fill: #3a4fb5;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: var(--space-1) var(--space-2);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.table td:last-child,
+.table th:last-child {
+  text-align: right;
+}
+
+.toggle {
+  justify-self: start;
+}

@@ -296,7 +296,7 @@ Indexes:
 | `POST /bills/{id}/accept` | JWT, `If-Match` | Accept as it is |
 | `POST /bills/{id}/retry` | JWT | failed → waiting, re-queued. 2 at most. |
 | `DELETE /bills/{id}` | JWT | Deletes the bill, its photo and its hash. Refunds the read if the bill never left uploading. |
-| `GET /spending?month=` | JWT | Per currency: total, previous total, change, by category, by day, top 5 shops, and the needs-check count |
+| `GET /spending?month=` | JWT | Month is optional: without it, the latest month with bills. Per currency: total, previous total, change, by category, by day, top 5 shops (only shops with a positive total, so a refund never counts as a "biggest shop"), and the needs-check count |
 | `GET /spending/export?month=` | JWT | `text/csv`, safe cells |
 | `DELETE /account` | JWT | Photos, items and counters, then the tombstone, then the Cognito user. Safe to retry. |
 
