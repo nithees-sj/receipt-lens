@@ -1,0 +1,81 @@
+# The live tests: the deployed app, with real reads by Bedrock. Started by hand after a
+# deploy. Each test writes tests/live/results/<test>.json, kept as this run's artifact;
+# the load test also updates the Behind the scenes page.
+name: live-tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Which tests (all, or any of load faults accuracy cost deletion, space-separated)
+        required: true
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: receipt-lens-aws
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: make .tools/uv-venv/bin/uv && .tools/uv-venv/bin/uv sync --project api --locked
+      - run: make .tools/terraform
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: receipt-lens-live-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Read the deployed names from Terraform
+        working-directory: infra
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          ../.tools/terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET" >/dev/null
+          ../.tools/terraform output -json > ../outputs.json
+          {
+            echo "SITE_URL=$(jq -r .site_url.value ../outputs.json)"
+            echo "USER_POOL_ID=$(jq -r .user_pool_id.value ../outputs.json)"
+            echo "MEMBER_CLIENT_ID=$(jq -r .member_client_id.value ../outputs.json)"
+            echo "BILLS_TABLE=$(jq -r .bills_table.value ../outputs.json)"
+            echo "COUNTERS_TABLE=$(jq -r .counters_table.value ../outputs.json)"
+            echo "PHOTO_BUCKET=$(jq -r .photo_bucket.value ../outputs.json)"
+            echo "FAULT_PARAMETER=$(jq -r .fault_injection_parameter.value ../outputs.json)"
+            echo "JANITOR_FUNCTION=$(jq -r .function_names.value.janitor ../outputs.json)"
+            echo "WORKER_LOG_GROUP=/aws/lambda/$(jq -r .function_names.value.worker ../outputs.json)"
+          } >> "$GITHUB_ENV"
+          rm ../outputs.json
+
+      - name: Run the live tests
+        env:
+          TESTS: ${{ inputs.tests }}
+          PYTHONPATH: api/src:.
+        run: |
+          read -ra chosen <<<"$TESTS"
+          api/.venv/bin/python -m tests.live.run "${chosen[@]}"
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-test-results
+          path: tests/live/results/
+          retention-days: 90

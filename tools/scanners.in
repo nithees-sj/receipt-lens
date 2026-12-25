@@ -1,0 +1,6 @@
+# Scanners for `make scan`, kept out of the app's lock file. Regenerate scanners.txt with:
+#   .tools/uv-venv/bin/uv pip compile tools/scanners.in --generate-hashes --python-version 3.14 -o tools/scanners.txt
+checkov==3.4.17
+shellcheck-py==0.12.0.1
+actionlint-py==1.7.12.25
+pip-audit==2.10.1

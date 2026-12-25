@@ -1,0 +1,39 @@
+# Checkov settings for `make scan`. Every skip below is a decision, with its reason. Most
+# follow from the project's cost rules (docs/PLAN.md): an AWS Free plan account, credits only,
+# nothing billed by the hour or by the month when idle, and no customer-managed KMS keys.
+# Skips that concern one resource are written beside it (#checkov:skip=...).
+directory:
+  - infra
+framework:
+  - terraform
+compact: true
+quiet: true
+download-external-modules: false
+skip-check:
+  # --- Customer-managed KMS keys cost $1 a month each; AWS-owned or AWS-managed keys are used.
+  - CKV_AWS_119 # DynamoDB: encrypted with DynamoDB's own key
+  - CKV_AWS_145 # S3: encrypted with S3-managed keys (SSE-S3)
+  - CKV_AWS_158 # CloudWatch Logs: encrypted by CloudWatch; logs hold no bill contents
+  - CKV_AWS_173 # Lambda environment: resource names only, encrypted with Lambda's own key
+  - CKV_AWS_337 # SSM: the one secret uses the free AWS-managed aws/ssm key
+  # --- Billed whether used or not, or by the hour.
+  - CKV_AWS_68 # WAF: a web ACL costs every month; throttling, limits and budgets protect cost
+  - CKV2_AWS_47 # WAF rule for Log4j: no WAF (above); no Java anywhere
+  - CKV_AWS_117 # VPC: Lambda in a VPC would need a NAT gateway or endpoints, billed by the hour
+  - CKV_AWS_28 # DynamoDB point-in-time recovery: billed per GB-month; bills here are demo data
+  - CKV_AWS_144 # S3 cross-Region replication: the Free plan allows one Region only
+  - CKV_AWS_310 # CloudFront origin failover: needs a second Region (above)
+  # --- Access logs cost money, and would store visitors' IP addresses.
+  - CKV_AWS_18 # S3 server access logs
+  - CKV_AWS_86 # CloudFront access logs
+  # --- Rules of this project.
+  - CKV_AWS_338 # Log retention of a year: logs are kept 14 days, as the brief asks
+  - CKV_AWS_115 # Reserved concurrency: not allowed by the brief; the queue's maximum concurrency (5) and API throttling cap use instead
+  - CKV_AWS_21 # S3 versioning: would keep deleted photos, so "delete" would not delete; the site is rebuilt from git on each deploy
+  - CKV_AWS_116 # Lambda dead-letter queue: the API is called synchronously; the worker's failures go to the queue's own DLQ; janitor failures raise an alarm and it runs again within the hour
+  - CKV_AWS_272 # Lambda code signing: the zip is built by the deploy workflow from the commit, and only the deploy role can change functions
+  - CKV_AWS_374 # Geo restriction: the app is for visitors anywhere
+  # --- No custom domain: the app lives on CloudFront's own *.cloudfront.net address.
+  - CKV2_AWS_42 # Custom TLS certificate needs a domain
+  - CKV_AWS_174 # CloudFront's default certificate does not allow setting the minimum TLS version
+  - CKV_AWS_259 # HSTS is sent (2 years, includeSubDomains); "preload" only means something for a domain one can submit to browsers, and cloudfront.net is not ours

@@ -1,0 +1,73 @@
+# Removes everything the deploy workflow made, then checks that nothing tagged
+# Project=receipt-lens is left. What setup.sh made (state bucket, deploy role, budget,
+# alert topic) stays: remove it with setup/remove.sh in CloudShell.
+name: destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type destroy to remove the app and all its data
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: receipt-lens-aws
+  cancel-in-progress: false
+
+jobs:
+  destroy:
+    if: inputs.confirm == 'destroy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TF_IN_AUTOMATION: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make .tools/terraform
+      - name: A stand-in for the Lambda zip
+        # Destroy uploads no code, but Terraform still reads the file the functions name.
+        run: mkdir -p api/build && printf 'destroy' > api/build/lambda.zip
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: receipt-lens-destroy-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Terraform destroy
+        working-directory: infra
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          ../.tools/terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
+          ../.tools/terraform destroy -input=false -auto-approve
+
+      - name: Check that nothing is left
+        run: |
+          # CloudFront is global and is listed in us-east-1; everything else in Mumbai.
+          for _ in $(seq 20); do
+            left=$(for region in "$AWS_REGION" us-east-1; do
+              aws resourcegroupstaggingapi get-resources --region "$region" \
+                --tag-filters Key=Project,Values=receipt-lens \
+                --query 'ResourceTagMappingList[].ResourceARN' --output text
+            done | tr -s '[:space:]' '\n' | sed '/^$/d')
+            [ -z "$left" ] && break
+            sleep 30 # the tagging index lags behind deletes by a few minutes
+          done
+          if [ -n "$left" ]; then
+            echo "Still tagged Project=receipt-lens:"
+            echo "$left"
+            exit 1
+          fi
+          echo "Nothing tagged Project=receipt-lens is left." | tee -a "$GITHUB_STEP_SUMMARY"

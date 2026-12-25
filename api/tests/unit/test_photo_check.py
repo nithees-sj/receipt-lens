@@ -24,6 +24,30 @@ def test_the_file_type_comes_from_its_first_bytes() -> None:
             sniff(data)
 
 
+def test_a_tiff_never_reaches_a_decoder() -> None:
+    # A signed 32-bit TIFF is the kind of file in Pillow advisory GHSA-rr9w-vmjp-9cg9.
+    tiff = BytesIO()
+    Image.new("I", (4, 4)).save(tiff, "TIFF")
+    with pytest.raises(NotAPhoto):
+        prepare(tiff.getvalue())
+
+
+@pytest.mark.parametrize(("kind", "decoder"), [("JPEG", "JPEG"), ("PNG", "PNG"), ("WEBP", "WEBP")])
+def test_only_the_decoder_the_first_bytes_name_is_used(
+    monkeypatch: pytest.MonkeyPatch, kind: str, decoder: str
+) -> None:
+    asked: list[object] = []
+    real_open = Image.open
+
+    def spy(fp: object, mode: str = "r", formats: object = None) -> Image.Image:
+        asked.append(formats)
+        return real_open(fp, mode, formats)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Image, "open", spy)
+    prepare(encoded(20, 20, kind))
+    assert asked == [[decoder]]
+
+
 def test_a_file_that_claims_to_be_a_photo_but_is_broken() -> None:
     with pytest.raises(NotAPhoto):
         prepare(b"\xff\xd8\xff" + b"\x00" * 100)

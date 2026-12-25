@@ -49,3 +49,7 @@ crash.log
 .vscode/
 *.swp
 .playwright/
+
+# Live test results: kept as workflow artifacts, quoted in docs from there
+tests/live/results/
+tests/live/results-local/

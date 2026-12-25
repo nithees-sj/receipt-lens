@@ -1,6 +1,7 @@
 """Photo storage: signed upload forms, signed links to view, and reading the uploaded file."""
 
 from datetime import datetime, timedelta
+from typing import Any
 from urllib.parse import urlsplit
 
 from receipt_lens.aws import clients
@@ -37,17 +38,27 @@ def _public(url: str) -> str:
     )
 
 
-def upload_form(user_id: str, bill_id: str, now: datetime) -> UploadForm:
+# Guest photos carry this tag; a storage lifecycle rule deletes tagged photos after a day, in
+# case the hourly janitor ever misses one.
+GUEST_TAGGING = "<Tagging><TagSet><Tag><Key>guest</Key><Value>true</Value></Tag></TagSet></Tagging>"
+
+
+def upload_form(user_id: str, bill_id: str, now: datetime, *, guest: bool) -> UploadForm:
     """A form that accepts exactly one JPEG of up to 8 MB at exactly this bill's key, for 5 minutes."""
     key = photo_key(user_id, bill_id)
+    fields: dict[str, str] = {"Content-Type": "image/jpeg"}
+    conditions: list[Any] = [
+        {"Content-Type": "image/jpeg"},
+        ["content-length-range", 1, MAX_PHOTO_BYTES],
+    ]
+    if guest:
+        fields["tagging"] = GUEST_TAGGING
+        conditions.append({"tagging": GUEST_TAGGING})
     post = clients().s3.generate_presigned_post(
         Bucket=environment().photo_bucket,
         Key=key,
-        Fields={"Content-Type": "image/jpeg"},
-        Conditions=[
-            {"Content-Type": "image/jpeg"},
-            ["content-length-range", 1, MAX_PHOTO_BYTES],
-        ],
+        Fields=fields,
+        Conditions=conditions,
         ExpiresIn=FORM_SECONDS,
     )
     return UploadForm(

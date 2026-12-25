@@ -3,6 +3,8 @@ transaction that creates the bill, so a limit cannot be passed."""
 
 from datetime import datetime
 
+import pytest
+
 from api.tests.integration.support import Stack, User, photo_bytes
 from receipt_lens.dates import IST, next_midnight_ist
 from receipt_lens.repo import counters
@@ -114,3 +116,15 @@ def test_addresses_are_stored_only_as_a_keyed_hash(stack: Stack) -> None:
     assert not any("198.51.100.7" in k for k in keys)
     assert any(k.startswith("GUESTS#IP#") for k in keys)
     assert counters.count(next(k for k in keys if k.startswith("GUESTS#IP#"))) == 1
+
+
+def test_a_missing_viewer_address_is_logged_without_the_address(
+    stack: Stack, caplog: pytest.LogCaptureFixture
+) -> None:
+    assert stack.call("POST", "/guest").status == 200
+    assert "viewer address header missing" in caplog.text
+    assert "203.0.113.9" not in caplog.text
+    caplog.clear()
+    stack.call("POST", "/guest", headers={"CloudFront-Viewer-Address": "198.51.100.7:51234"})
+    assert "viewer address header missing" not in caplog.text
+    assert "198.51.100.7" not in caplog.text

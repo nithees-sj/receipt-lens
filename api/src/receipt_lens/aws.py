@@ -32,6 +32,16 @@ class Clients:
     bedrock: BedrockRuntimeClient
 
 
+def s3_endpoint() -> str | None:
+    """Signed links and upload forms must name the bucket's regional host
+    (bucket.s3.ap-south-1.amazonaws.com), which the site's CSP allows. Left alone, boto3 names
+    the global host, which can redirect for up to a day after a bucket is made, and a browser
+    upload cannot follow that. Locally, boto3 reads moto's address from the environment."""
+    if os.environ.get("AWS_ENDPOINT_URL_S3") or os.environ.get("AWS_ENDPOINT_URL"):
+        return None
+    return f"https://s3.{os.environ.get('AWS_REGION', 'ap-south-1')}.amazonaws.com"
+
+
 @cache
 def clients() -> Clients:
     session = boto3.session.Session()
@@ -39,6 +49,7 @@ def clients() -> Clients:
         dynamodb=session.client("dynamodb", config=_RETRIES),
         s3=session.client(
             "s3",
+            endpoint_url=s3_endpoint(),
             config=Config(
                 signature_version="s3v4",
                 # Virtual-host addresses in AWS; the local server uses paths (moto has no DNS).

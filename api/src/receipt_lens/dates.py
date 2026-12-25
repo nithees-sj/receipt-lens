@@ -2,11 +2,12 @@
 
 import re
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Literal
-from zoneinfo import ZoneInfo
 
-IST = ZoneInfo("Asia/Kolkata")
+# India has kept one fixed offset with no daylight saving since 1945, so a fixed zone is exact
+# and needs no time zone files, which a Lambda image may not carry.
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
 DateReason = Literal["date_missing", "date_ambiguous", "date_future"]
 
 _MONTHS = {

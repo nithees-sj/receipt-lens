@@ -20,6 +20,9 @@ ignore = ["PLR0913", "PLR2004", "E501", "N818"]
 "api/tests/**/*.py" = ["S101", "S105", "S106"]
 # The sample generator draws noise with a seeded generator; it is not cryptography.
 "tests/bills/*.py" = ["S311"]
+"tests/live/bills.py" = ["S311"]
+# Developer scripts: they run fixed commands (docker, the build script) and open local URLs.
+"api/scripts/*.py" = ["S310", "S603", "S607"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["receipt_lens", "tests"]
@@ -29,7 +32,7 @@ strict = true
 python_version = "3.14"
 mypy_path = ["api/src", "."]
 explicit_package_bases = true
-files = ["api/src", "api/tests", "tests/bills", "tests/fonts"]
+files = ["api/src", "api/scripts", "api/tests", "tests/bills", "tests/fonts", "tests/setup", "tests/live"]
 
 [[tool.mypy.overrides]]
 module = ["fontTools.*", "moto.*", "schemathesis.*"]

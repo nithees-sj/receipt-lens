@@ -53,7 +53,7 @@ def prepare(data: bytes) -> ModelPhoto:
     2,000 px on its long side (4,000 for very long bills), under 3.75 MB."""
     if len(data) > MAX_PHOTO_BYTES:
         raise NotAPhoto("too large")
-    sniff(data)
+    kind = sniff(data)
     Image.MAX_IMAGE_PIXELS = MAX_PIXELS
     refused = (
         UnidentifiedImageError,
@@ -66,7 +66,9 @@ def prepare(data: bytes) -> ModelPhoto:
         with warnings.catch_warnings():
             # Pillow only warns between one and two times its pixel limit; that is a refusal here.
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(BytesIO(data)) as opened:
+            # Only the decoder for the type the first bytes name: no other Pillow decoder
+            # (TIFF, say) ever sees an upload.
+            with Image.open(BytesIO(data), formats=[kind.upper()]) as opened:
                 if opened.width * opened.height > MAX_PIXELS:
                     raise NotAPhoto("too many pixels")
                 opened.load()

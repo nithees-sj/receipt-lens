@@ -1,0 +1,108 @@
+# Builds and deploys everything: the Lambda zip, the infrastructure, then the website.
+# Started by hand. Signs in to AWS with GitHub's OIDC token: no stored keys anywhere.
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One AWS-touching run at a time (deploy, live-tests, destroy); a second one waits.
+concurrency:
+  group: receipt-lens-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # to ask GitHub for the OIDC token the deploy role trusts
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      TF_IN_AUTOMATION: "1"
+      TF_VAR_model_id: ${{ vars.MODEL_ID || 'global.amazon.nova-2-lite-v1:0' }}
+      TF_VAR_tool_choice: ${{ vars.TOOL_CHOICE || 'tool' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: make install
+      - name: Build the Lambda zip (arm64)
+        run: make lambda
+      - run: make .tools/terraform
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: receipt-lens-deploy-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Terraform apply
+        working-directory: infra
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          ../.tools/terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
+          ../.tools/terraform apply -input=false -auto-approve
+          ../.tools/terraform output -json > ../api/build/outputs.json
+
+      - name: Build the website with the deployed settings
+        run: |
+          echo "VITE_COGNITO_MEMBER_CLIENT_ID=$(jq -r .member_client_id.value api/build/outputs.json)" >> web/.env.production.local
+          echo "VITE_SOURCE_URL=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" >> web/.env.production.local
+          npm run build --workspace web
+
+      - name: Copy the website and clear CloudFront's cache
+        run: |
+          bucket=$(jq -r .site_bucket.value api/build/outputs.json)
+          distribution=$(jq -r .distribution_id.value api/build/outputs.json)
+          # Fingerprinted files never change; everything else is checked on each visit.
+          aws s3 sync web/dist/assets "s3://$bucket/assets" --delete \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync web/dist "s3://$bucket" --delete --exclude "assets/*" \
+            --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" \
+            --query Invalidation.Id --output text
+
+      - name: Check the live site
+        run: |
+          site=$(jq -r .site_url.value api/build/outputs.json)
+          api=$(jq -r .api_endpoint.value api/build/outputs.json)
+          # Fetch first, then match: `curl | grep -q` can fail when grep stops reading early.
+          for _ in $(seq 30); do
+            health=$(curl -fsS "$site/api/health" || true)
+            grep -q '"ok":true' <<<"$health" && break
+            sleep 10
+          done
+          grep -q '"ok":true' <<<"$health"
+          echo "health: ok"
+          page=$(curl -fsS "$site/")
+          grep -q '<div id="root">' <<<"$page"
+          echo "website: ok"
+          page=$(curl -fsS "$site/bills")
+          grep -q '<div id="root">' <<<"$page"
+          echo "app route rewrite: ok"
+          headers=$(curl -fsSI "$site/")
+          for header in content-security-policy strict-transport-security x-content-type-options; do
+            grep -qi "^$header:" <<<"$headers"
+          done
+          echo "security headers: ok"
+          status=$(curl -s -o /dev/null -w '%{http_code}' "$api/api/health")
+          test "$status" = 403
+          echo "the API refuses requests that skip CloudFront: ok ($status)"
+          status=$(curl -s -o /dev/null -w '%{http_code}' "$site/api/bills")
+          test "$status" = 401
+          echo "signed-in routes refuse no sign-in: ok ($status)"
+          echo "### Deployed: $site" >> "$GITHUB_STEP_SUMMARY"

@@ -309,6 +309,10 @@ def start_guest() -> GuestSession:
     now = now_utc()
     event = app.current_event
     ip = viewer_ip(event.headers, event.request_context.http.source_ip)
+    if not any(k.lower() == "cloudfront-viewer-address" for k in event.headers or {}):
+        # Without CloudFront's header every guest behind one edge location shares an address.
+        # Logged without the address, so the live run can check the header arrives.
+        logger.warning("viewer address header missing; limiting guests by connection address")
     try:
         counters.take(guest_counters(address_hash(ip, origin_secret()), now, config.limits()))
     except repo.LimitReached as error:
@@ -500,7 +504,7 @@ def create_bill(body: CreateBillRequest) -> CreateBillResponse:
     logger.info("bill created", extra={"bill_id": record.bill_id, "source": record.source})
     return CreateBillResponse(
         bill=bill_rules.summary(record),
-        upload=storage.upload_form(user.user_id, record.bill_id, now),
+        upload=storage.upload_form(user.user_id, record.bill_id, now, guest=user.is_guest),
     )
 
 
@@ -516,7 +520,7 @@ def new_upload_form(bill_id: BillId) -> UploadForm:
     record = _record(user, bill_id)
     if record.state is not BillState.UPLOADING:
         raise ApiError(409, "already_uploaded", "This photo has already arrived.")
-    return storage.upload_form(user.user_id, bill_id, now_utc())
+    return storage.upload_form(user.user_id, bill_id, now_utc(), guest=user.is_guest)
 
 
 @app.post(

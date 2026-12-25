@@ -1,15 +1,18 @@
 """The bill routes: listing, corrections, two tabs, accepting, trying again, deleting, spending and CSV."""
 
+import base64
 import csv
 import io
+import json
 from typing import Any
 
 import pytest
 
 from api.tests.integration.support import Stack, User, photo_bytes
-from receipt_lens import aws
+from receipt_lens import aws, storage
 from receipt_lens.dates import today_ist
 from receipt_lens.handlers import worker
+from receipt_lens.models import MAX_PHOTO_BYTES
 from receipt_lens.reader.fake import FakeReader
 
 CORRECTION_FIELDS = (
@@ -460,3 +463,22 @@ def test_details_sent_as_anything_but_json_are_refused(stack: Stack) -> None:
         "POST", "/bills", user=person, body=body, headers={"Content-Type": "text/plain"}
     )
     assert (refused.status, refused.json["code"]) == (415, "unsupported_media_type")
+
+
+def form_policy(created: Any) -> tuple[dict[str, str], list[Any]]:
+    fields = created.json["upload"]["fields"]
+    policy = json.loads(base64.b64decode(fields["policy"]))
+    return fields, policy["conditions"]
+
+
+def test_guest_photos_are_tagged_for_the_one_day_expiry_rule(stack: Stack) -> None:
+    guest, _ = stack.guest()
+    fields, conditions = form_policy(stack.start_bill(guest, photo_bytes("try-01")))
+    assert fields["tagging"] == storage.GUEST_TAGGING
+    assert {"tagging": storage.GUEST_TAGGING} in conditions
+    assert ["content-length-range", 1, MAX_PHOTO_BYTES] in conditions
+
+    person = stack.member()
+    fields, conditions = form_policy(stack.start_bill(person, photo_bytes("try-01")))
+    assert "tagging" not in fields
+    assert not any("tagging" in c for c in conditions if isinstance(c, dict))

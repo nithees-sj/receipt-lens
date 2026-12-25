@@ -1,0 +1,8 @@
+{
+  "model": "global.amazon.nova-2-lite-v1:0",
+  "inputUsdPerMillionTokens": null,
+  "outputUsdPerMillionTokens": null,
+  "source": "https://aws.amazon.com/bedrock/pricing/",
+  "checked": null,
+  "note": "Fill both prices and the date from the source page before the cost test means anything. Never guess them."
+}
