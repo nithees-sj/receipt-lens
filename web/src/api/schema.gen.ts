@@ -314,7 +314,7 @@ export interface components {
              * Reasons
              * @default []
              */
-            reasons: ("total_mismatch" | "date_missing" | "date_future" | "date_ambiguous" | "total_unreadable" | "two_bills" | "possible_repeat" | "currency_unclear")[];
+            reasons: ("total_mismatch" | "date_missing" | "date_future" | "date_ambiguous" | "total_unreadable" | "amount_unreadable" | "two_bills" | "possible_repeat" | "currency_unclear")[];
             repeatOf: components["schemas"]["RepeatOf"] | null;
             /**
              * Retriesleft
@@ -390,7 +390,7 @@ export interface components {
              * Reasons
              * @default []
              */
-            reasons: ("total_mismatch" | "date_missing" | "date_future" | "date_ambiguous" | "total_unreadable" | "two_bills" | "possible_repeat" | "currency_unclear")[];
+            reasons: ("total_mismatch" | "date_missing" | "date_future" | "date_ambiguous" | "total_unreadable" | "amount_unreadable" | "two_bills" | "possible_repeat" | "currency_unclear")[];
             /** Shopname */
             shopName: string | null;
             /**

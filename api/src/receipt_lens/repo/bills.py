@@ -8,6 +8,7 @@ bill is simply not found.
 import base64
 import binascii
 import json
+import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -332,13 +333,18 @@ def save_bill(record: BillRecord, expected_version: int) -> None:
         raise VersionConflict(get_bill(record.user_id, record.bill_id)) from error
 
 
-def delete_bill(record: BillRecord, refund: list[Counter]) -> None:
-    """Delete the bill and its fingerprint; give the read back if it was never used."""
-    items: list[dict[str, Any]] = [
-        {"Delete": {"TableName": _table(), "Key": _key(record.user_id, BILL + record.bill_id)}},
-    ]
+def delete_bill(record: BillRecord, refund: list[Counter]) -> bool:
+    """Delete the bill and its fingerprint; give the read back if it was never used.
+
+    The read goes back only in the same transaction that deletes a bill still waiting for its
+    photo. Two deletes sent at once, or a delete racing the worker's claim or the janitor, can
+    never give one read back twice. Returns whether the read was given back.
+    """
+    db = clients().dynamodb
+    bill_key = _key(record.user_id, BILL + record.bill_id)
+    deletes: list[dict[str, Any]] = [{"Delete": {"TableName": _table(), "Key": bill_key}}]
     if record.photo_sha256:
-        items.append(
+        deletes.append(
             {
                 "Delete": {
                     "TableName": _table(),
@@ -346,25 +352,49 @@ def delete_bill(record: BillRecord, refund: list[Counter]) -> None:
                 }
             }
         )
-    for counter in refund:
-        items.append(
-            {
-                "Update": {
-                    "TableName": _counters(),
-                    "Key": {"key": value(counter.key)},
-                    "UpdateExpression": "ADD #n :minus",
-                    "ConditionExpression": "#n > :zero",
-                    "ExpressionAttributeNames": {"#n": "n"},
-                    "ExpressionAttributeValues": {":minus": value(-1), ":zero": value(0)},
-                }
-            }
-        )
-    db = clients().dynamodb
-    try:
-        db.transact_write_items(TransactItems=items)  # type: ignore[arg-type]
-    except db.exceptions.TransactionCanceledException:
-        # A counter already at zero (it expired) must not block the delete.
-        db.transact_write_items(TransactItems=items[: len(items) - len(refund)])  # type: ignore[arg-type]
+    guarded = {
+        "Delete": {
+            "TableName": _table(),
+            "Key": bill_key,
+            "ConditionExpression": "#s = :uploading",
+            "ExpressionAttributeNames": {"#s": "state"},
+            "ExpressionAttributeValues": {":uploading": value(BillState.UPLOADING.value)},
+        }
+    }
+    counters = list(refund)
+    while counters:
+        items = [guarded, *deletes[1:], *(_give_back(c) for c in counters)]
+        try:
+            db.transact_write_items(TransactItems=items)  # type: ignore[arg-type]
+        except db.exceptions.TransactionCanceledException as error:
+            codes = [r.get("Code") for r in error.response.get("CancellationReasons", [])]
+            if len(codes) != len(items) or codes[0] != "None":
+                break  # the bill moved on or is gone: give nothing back
+            first = len(items) - len(counters)
+            # Drop counters already at zero (expired) and try again with the rest.
+            remaining = [
+                c for c, code in zip(counters, codes[first:], strict=True) if code == "None"
+            ]
+            if len(remaining) == len(counters):
+                break  # cancelled for some other reason: never risk a second refund
+            counters = remaining
+        else:
+            return True
+    db.transact_write_items(TransactItems=deletes)  # type: ignore[arg-type]
+    return False
+
+
+def _give_back(counter: Counter) -> dict[str, Any]:
+    return {
+        "Update": {
+            "TableName": _counters(),
+            "Key": {"key": value(counter.key)},
+            "UpdateExpression": "ADD #n :minus",
+            "ConditionExpression": "#n > :zero",
+            "ExpressionAttributeNames": {"#n": "n"},
+            "ExpressionAttributeValues": {":minus": value(-1), ":zero": value(0)},
+        }
+    }
 
 
 def claim(
@@ -475,12 +505,13 @@ def find_repeat(record: BillRecord) -> BillRecord | None:
         TableName=_table(),
         IndexName="gsi1",
         KeyConditionExpression="userId = :u AND begins_with(gsi1sk, :d)",
-        FilterExpression="shopNorm = :s AND totalMinor = :t AND billId <> :b",
+        FilterExpression="shopNorm = :s AND totalMinor = :t AND currency = :c AND billId <> :b",
         ExpressionAttributeValues={
             ":u": value(record.user_id),
             ":d": value(record.bill_date.isoformat()),
             ":s": value(record.shop_norm),
             ":t": value(record.total_minor),
+            ":c": value(record.currency),
             ":b": value(record.bill_id),
         },
     )
@@ -628,9 +659,13 @@ def expired_guests(now_epoch: int) -> list[str]:
 
 
 def normalise_shop(name: str) -> str:
-    """Lower case, "&" as "and", punctuation dropped, single spaces."""
-    text = name.lower().replace("&", " and ")
-    cleaned = "".join(ch if ch.isalnum() else " " for ch in text)
+    """Case folded, "&" as "and", punctuation dropped, single spaces.
+
+    Vowel signs and viramas are marks, not punctuation: dropping them would make "राम" and "रोम"
+    the same shop. NFKC first, so the same letters typed two ways compare equal.
+    """
+    text = unicodedata.normalize("NFKC", name).casefold().replace("&", " and ")
+    cleaned = "".join(ch if unicodedata.category(ch)[0] in "LMN" else " " for ch in text)
     return " ".join(cleaned.split())
 
 

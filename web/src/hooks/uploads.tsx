@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { api, ApiProblem } from '../api/client';
 import { keys } from '../api/queries';
 import type { CreateBillRequest, CreateBillResponse, UploadForm } from '../api/types';
-import { formatDayMonth } from '../lib/dates';
 import { PhotoProblem, preparePhoto, type PreparedPhoto } from '../lib/image';
 import { useOnline } from './useOnline';
 import { UploadsContext, type Upload, type UploadsValue } from './useUploads';
@@ -60,11 +59,11 @@ function describe(error: unknown): Failure {
     return { message: error.message, existingBillId: null, retryable: false };
   }
   if (error instanceof ApiProblem && error.code === 'duplicate_photo') {
-    const addedOn = typeof error.details.addedOn === 'string' ? error.details.addedOn : '';
+    // The API words this with the day in India ("on 3 December"), which a UTC timestamp cut to
+    // its first ten characters would get wrong between midnight and 05:30.
     const billId = typeof error.details.billId === 'string' ? error.details.billId : null;
-    const when = addedOn ? ` on ${formatDayMonth(addedOn.slice(0, 10))}` : '';
     return {
-      message: `You already added this bill${when}.`,
+      message: error.message,
       existingBillId: billId,
       retryable: false,
     };

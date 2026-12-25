@@ -206,16 +206,46 @@ def test_a_photo_of_two_bills_needs_a_check(stack: Stack) -> None:
     assert "two_bills" in bill["reasons"]
 
 
+def _png_bomb(side: int) -> bytes:
+    """A 1-bit PNG, side x side, all zero: a few kilobytes on disk, gigapixels when decoded."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(kind + data).to_bytes(4, "big")
+        return len(data).to_bytes(4, "big") + kind + data + crc
+
+    row = b"\x00" * (1 + (side + 7) // 8)
+    packer = zlib.compressobj(9)
+    body = b"".join(packer.compress(row) for _ in range(side)) + packer.flush()
+    header = side.to_bytes(4, "big") * 2 + bytes([1, 0, 0, 0, 0])
+    return (
+        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", body) + chunk(b"IEND", b"")
+    )
+
+
+NOT_PHOTOS = {
+    "html": b"<html><script>alert(1)</script></html>" * 100,
+    "svg with a script": b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
+    "pdf": b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF",
+    "jpeg start, html after": b"\xff\xd8\xff\xe0" + b"<html><script>alert(1)</script>" * 20,
+    "cut-off jpeg": photo_bytes("try-01")[:2000],
+    "decompression bomb": _png_bomb(30000),
+    "gif": b"GIF89a" + b"\x00" * 64,
+    "empty file": b"",
+    "over 8 MB": b"\xff\xd8\xff\xe0" + b"\x00" * (8 * 1024 * 1024),
+}
+
+
+@pytest.mark.parametrize("name", NOT_PHOTOS)
 def test_a_file_that_is_not_a_photo_fails_without_reading(
-    stack: Stack, monkeypatch: pytest.MonkeyPatch
+    stack: Stack, monkeypatch: pytest.MonkeyPatch, name: str
 ) -> None:
     reader = BusyThenFine(busy=0)
     use_reader(monkeypatch, reader)
     person = stack.member()
-    data = b"<html><script>alert(1)</script></html>" * 100
+    data = NOT_PHOTOS[name]
     body = {
         "sha256": hashlib.sha256(data).hexdigest(),
-        "bytes": len(data),
+        "bytes": min(max(len(data), 1), 8 * 1024 * 1024),
         "width": 10,
         "height": 10,
     }
@@ -327,6 +357,32 @@ def test_a_second_photo_of_the_same_bill_is_flagged_as_a_likely_repeat(stack: St
     assert bill["state"] == "needs_check"
     assert bill["reasons"] == ["possible_repeat"]
     assert bill["repeatOf"]["billId"] == seeded["billId"]
+
+
+def test_the_same_shop_date_and_total_in_another_currency_is_not_a_repeat(stack: Stack) -> None:
+    guest, _ = stack.guest()
+    seeded = next(
+        b
+        for b in stack.call("GET", "/bills", user=guest).json["bills"]
+        if b["shopName"] == "Shree Ganesh Kirana Stores"
+    )
+    full = stack.bill(guest, seeded["billId"])
+    correction = {
+        k: full[k]
+        for k in ("shopName", "billDate", "category", "items", "adjustments", "totalMinor")
+    }
+    saved = stack.call(
+        "PATCH",
+        f"/bills/{seeded['billId']}",
+        user=guest,
+        body={**correction, "currency": "USD"},
+        headers={"If-Match": str(full["version"])},
+    )
+    assert saved.status == 200, saved.text
+    bill_id = stack.add_photo(guest, photo_bytes("guest-01", reencode=True))
+    stack.run_worker()
+    bill = stack.bill(guest, bill_id)
+    assert (bill["state"], bill["reasons"], bill["repeatOf"]) == ("done", [], None)
 
 
 def test_a_category_the_person_chose_is_used_for_that_shops_next_bills(stack: Stack) -> None:

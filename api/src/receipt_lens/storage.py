@@ -89,8 +89,8 @@ def read_photo(key: str) -> bytes:
         found = s3.get_object(Bucket=environment().photo_bucket, Key=key)
     except s3.exceptions.NoSuchKey as error:
         raise PhotoMissing(key) from error
-    if int(found.get("ContentLength", 0)) > MAX_PHOTO_BYTES:
-        raise PhotoMissing(key)
+    # One byte over the limit is enough for the photo check to refuse an oversized file as
+    # "not a photo we can read". The upload form already stops one in AWS; this is the second line.
     return found["Body"].read(MAX_PHOTO_BYTES + 1)
 
 

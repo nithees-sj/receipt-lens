@@ -1,6 +1,6 @@
 """Properties of the total check that must hold for any bill, not just the samples."""
 
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from receipt_lens.total_check import Line, check_total
@@ -14,18 +14,45 @@ lines = st.lists(
 )
 
 
-@given(st.lists(amounts, max_size=30), lines)
-def test_a_total_printed_from_the_lines_always_matches(
-    items: list[int], adjustments: list[Line]
-) -> None:
+def purchase_totals(items: list[int], adjustments: list[Line]) -> tuple[int, int]:
+    """The printed total of a purchase: with tax added on top, and with tax inside the prices."""
     tax = sum(a.amount_minor for a in adjustments if a.kind == "tax")
     base = sum(items) + sum(
         a.amount_minor if a.kind != "discount" else -a.amount_minor
         for a in adjustments
         if a.kind != "tax"
     )
-    for printed in (base + tax, base):
+    return base + tax, base
+
+
+@given(st.lists(amounts, max_size=30), lines)
+def test_a_total_printed_from_the_lines_always_matches(
+    items: list[int], adjustments: list[Line]
+) -> None:
+    assume(sum(items) >= 0)  # a purchase; refunds have their own property below
+    for printed in purchase_totals(items, adjustments):
         result = check_total(items, adjustments, printed, "INR")
+        assert result.matched
+        assert abs(result.difference_minor) <= 100
+
+
+@given(
+    st.lists(st.integers(1, 10_000_000), min_size=1, max_size=30),
+    lines,
+    st.lists(st.booleans(), min_size=6, max_size=6),
+)
+def test_the_refund_of_any_correct_bill_matches_whatever_signs_it_prints(
+    items: list[int], adjustments: list[Line], minus_signs: list[bool]
+) -> None:
+    # A credit note undoes a purchase: items and total change sign, and the round-off with them.
+    # Tax, charges and discounts may be printed with a minus sign or without one.
+    refund_items = [-i for i in items]
+    refund_lines = [
+        Line(a.kind, -a.amount_minor) if a.kind == "round_off" or minus else a
+        for a, minus in zip(adjustments, minus_signs, strict=False)
+    ]
+    for printed in purchase_totals(items, adjustments):
+        result = check_total(refund_items, refund_lines, -printed, "INR")
         assert result.matched
         assert abs(result.difference_minor) <= 100
 

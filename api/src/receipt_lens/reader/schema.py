@@ -1,8 +1,8 @@
 """What the model must hand back: the bill copied as printed. No sums, no guesses."""
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from receipt_lens.models import Category
 
@@ -15,6 +15,7 @@ AmountText = Annotated[
     ),
 ]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+PhotoProblem = Literal["blurry", "dark", "cut_off", "rotated", "handwritten"]
 
 
 class ReadItem(BaseModel):
@@ -63,9 +64,27 @@ class ReadAnswer(BaseModel):
         description="The final total as printed. Negative for a refund. Null if it cannot be read."
     )
     category: Category = Field(description="The best category for this bill.")
-    quality: list[Literal["blurry", "dark", "cut_off", "rotated", "handwritten"]] = Field(
+    quality: list[PhotoProblem] = Field(
         default_factory=list, max_length=5, description="Problems with the photo, if any."
     )
+
+    # A slip in naming a category or a photo problem must not cost a second model call or the
+    # bill: the person can fix a category, and photo notes are only hints.
+    @field_validator("category", mode="before")
+    @classmethod
+    def _known_category(cls, value: Any) -> Any:
+        if not isinstance(value, str):
+            return value
+        wanted = value.strip().casefold()
+        return next((c for c in Category if c.value.casefold() == wanted), Category.OTHER)
+
+    @field_validator("quality", mode="before")
+    @classmethod
+    def _known_problems(cls, value: Any) -> Any:
+        if not isinstance(value, list):
+            return value
+        known = get_args(PhotoProblem)
+        return list(dict.fromkeys(v for v in value if v in known))[:5]
 
 
 def _inline(schema: dict[str, Any]) -> dict[str, Any]:

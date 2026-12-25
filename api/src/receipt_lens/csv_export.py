@@ -13,7 +13,7 @@ HEADER = ["Date", "Shop", "Category", "Currency", "Total"]
 
 def safe_text(text: str) -> str:
     """A text cell a spreadsheet would run as a formula gets a leading apostrophe."""
-    return f"'{text}" if text.startswith(_FORMULA_START) else text
+    return f"'{text}" if text.lstrip(" ").startswith(_FORMULA_START) else text
 
 
 def export(bills: Iterable[BillRecord]) -> str:

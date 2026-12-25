@@ -16,13 +16,13 @@ variable "lambda_zip" {
 }
 
 variable "model_id" {
-  description = "The Bedrock model the worker reads bills with: an inference profile (global. or apac.) or a model served in Mumbai itself. It feeds both the app's config and the worker's permissions, so the two cannot drift apart."
+  description = "The Bedrock model the worker reads bills with: an Amazon Nova inference profile (global. or apac.) or a Nova model served in Mumbai itself. It feeds both the app's config and the worker's permissions, so the two cannot drift apart. The permissions boundary from setup allows Nova models only, so a costlier model cannot be switched on from GitHub."
   type        = string
   default     = "global.amazon.nova-2-lite-v1:0"
 
   validation {
-    condition     = can(regex("^((global|apac)\\.)?[a-z0-9-]+\\.[a-z0-9.-]+:[0-9]+$", var.model_id))
-    error_message = "Give a model id, such as global.amazon.nova-2-lite-v1:0."
+    condition     = can(regex("^((global|apac)\\.)?amazon\\.nova-[a-z0-9.-]+:[0-9]+$", var.model_id))
+    error_message = "Give an Amazon Nova model id, such as global.amazon.nova-2-lite-v1:0. Another model needs setup/policies/boundary.json widened first."
   }
 }
 

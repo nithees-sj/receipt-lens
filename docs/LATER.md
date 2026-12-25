@@ -16,3 +16,9 @@ Ideas that are outside the brief. None of these are built.
 - Code signing for the Lambda zip with AWS Signer.
 - A second Region for the buckets and CloudFront origin failover. The Free plan allows one Region.
 - The arm64 Lambda zip checked inside the arm64 Lambda image (needs an arm64 machine or an emulator). `make lambda-check` runs the same code and dependency versions on x86_64.
+- From the Stage 6 security review (see TEST-REPORT.md):
+  - A per-visitor request limit. Today one stage throttle (20 a second) is shared by everyone; a per-visitor limit needs WAF, which this kind of account cannot attach to CloudFront.
+  - Photo links that point to the checked copy the model saw (a `checked/` prefix no upload form can write to), so reusing an upload form within its 5 minutes cannot change the photo the owner sees.
+  - Give the read back when a bill fails before reaching the model (a file that is not a photo, a photo that never arrived), so starting bills without photos cannot use up the day's pool. It needs care: a retry after such a refund must count a read again.
+  - IAM Access Analyzer for external access (free), to flag any role that trusts another account.
+  - Remove the data of a member who deletes their sign-in straight through Cognito instead of the app (an hourly check of users that no longer exist).

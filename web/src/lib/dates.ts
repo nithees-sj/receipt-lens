@@ -11,7 +11,10 @@ function utcDate(iso: string): Date {
   if (year === undefined || month === undefined || day === undefined) {
     throw new RangeError(`Not a calendar date: ${iso}`);
   }
-  return new Date(Date.UTC(year, month - 1, day));
+  // setUTCFullYear, not Date.UTC: Date.UTC moves years 0 to 99 into the 1900s.
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date;
 }
 
 export function todayInIndia(now: Date = new Date()): string {

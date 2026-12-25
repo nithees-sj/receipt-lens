@@ -11,7 +11,7 @@ import type {
 } from '../api/types';
 import { config } from '../app/config';
 import { SAMPLE_ANSWERS, sampleBill } from '../fixtures/sampleBill';
-import { addMonths, todayInIndia } from '../lib/dates';
+import { addMonths, formatDayMonth, todayInIndia } from '../lib/dates';
 import { isUnfinished } from '../lib/states';
 import {
   blankBill,
@@ -397,7 +397,8 @@ export function handlers(store: Store) {
           : undefined;
       const repeatOf = existing ? store.bills.find((b) => b.billId === existing[0]) : seeded;
       if (repeatOf) {
-        return problem(409, 'duplicate_photo', 'You already added this bill.', {
+        const addedOn = formatDayMonth(todayInIndia(new Date(repeatOf.createdAt)));
+        return problem(409, 'duplicate_photo', `You already added this bill on ${addedOn}.`, {
           billId: repeatOf.billId,
           addedOn: repeatOf.createdAt,
         });

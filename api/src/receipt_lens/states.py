@@ -26,6 +26,7 @@ REASONS = (
     "date_future",
     "date_ambiguous",
     "total_unreadable",
+    "amount_unreadable",
     "two_bills",
     "possible_repeat",
     "currency_unclear",

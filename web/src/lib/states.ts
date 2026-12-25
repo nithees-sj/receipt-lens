@@ -40,6 +40,8 @@ export const REASONS: Readonly<Record<Reason, string>> = {
   date_future: 'The date on this bill is in the future. Check the date.',
   date_ambiguous: 'The date is not a real day when read as day/month/year. Check the date.',
   total_unreadable: 'We could not read the total. Type it in, or add a clearer photo.',
+  amount_unreadable:
+    'We could not read the amount on every line. Check the lines against the photo.',
   two_bills: 'This photo seems to show two bills. Add a photo of each bill on its own.',
   possible_repeat: 'This looks like a repeat of another bill.',
   currency_unclear: 'We could not tell which currency this bill uses. Choose the currency.',

@@ -193,3 +193,13 @@ run "model_in_mumbai_permissions" {
     error_message = "A model served in Mumbai needs only that model."
   }
 }
+
+run "only_nova_models" {
+  command = plan
+
+  variables {
+    model_id = "global.anthropic.claude-sonnet-4-5-v1:0"
+  }
+
+  expect_failures = [var.model_id]
+}

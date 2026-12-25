@@ -5,7 +5,7 @@ from datetime import date
 
 from receipt_lens.dates import read_printed_date
 from receipt_lens.models import Adjustment, Item, Quality, Reason, TotalCheck
-from receipt_lens.money import AmountError, to_minor
+from receipt_lens.money import AmountError, is_known_currency, to_minor
 from receipt_lens.reader.schema import ReadAnswer
 from receipt_lens.states import REASONS, BillState, state_for
 from receipt_lens.total_check import Line, check_total
@@ -27,11 +27,14 @@ class Interpretation:
     quality: list[Quality] = field(default_factory=list)
 
 
-def _amount(text: str, currency: str) -> int:
+def _amount(text: str, currency: str, unreadable: list[str]) -> int:
+    """The line's amount; an amount that cannot be read counts as zero and is noted, so the bill
+    always goes to the person, even when the rest happens to add up."""
     try:
         return to_minor(text, currency)
     except AmountError:
-        return 0  # an unreadable line counts as zero, so the total check flags the bill
+        unreadable.append(text)
+        return 0
 
 
 def order_reasons(reasons: set[str]) -> list[Reason]:
@@ -72,17 +75,22 @@ def interpret(answer: ReadAnswer, today: date) -> Interpretation:
     if answer.bill_count > 1:
         reasons.add("two_bills")
     currency = answer.currency or "INR"
-    if answer.currency is not None and not answer.currency_sure:
+    if answer.currency is not None and not (
+        answer.currency_sure and is_known_currency(answer.currency)
+    ):
         reasons.add("currency_unclear")
+    unreadable: list[str] = []
     items = [
         Item(
-            description=i.description, quantity=i.quantity, amount_minor=_amount(i.amount, currency)
+            description=i.description,
+            quantity=i.quantity,
+            amount_minor=_amount(i.amount, currency, unreadable),
         )
         for i in answer.items
     ]
     adjustments = []
     for line in answer.adjustments:
-        amount = _amount(line.amount, currency)
+        amount = _amount(line.amount, currency, unreadable)
         adjustments.append(
             Adjustment(
                 kind=line.kind,
@@ -98,6 +106,8 @@ def interpret(answer: ReadAnswer, today: date) -> Interpretation:
             total = None
     check, check_reasons = checked_lines(items, adjustments, total, currency, accepted=False)
     reasons |= check_reasons
+    if unreadable:
+        reasons.add("amount_unreadable")
     printed = read_printed_date(answer.date_text, today)
     if printed.reason:
         reasons.add(printed.reason)

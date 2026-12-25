@@ -72,8 +72,8 @@
       "Effect": "Allow",
       "Action": "bedrock:InvokeModel",
       "Resource": [
-        "arn:aws:bedrock:*::foundation-model/*",
-        "arn:aws:bedrock:REGION:ACCOUNT_ID:inference-profile/*"
+        "arn:aws:bedrock:*::foundation-model/amazon.nova-*",
+        "arn:aws:bedrock:REGION:ACCOUNT_ID:inference-profile/*amazon.nova-*"
       ]
     },
     {

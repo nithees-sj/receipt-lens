@@ -36,9 +36,15 @@ _ISO = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})$")
 _DAY_MONTH_NAME = re.compile(
     r"^(\d{1,2})(?:st|nd|rd|th)?[\s\-/.,]*([a-z]+)[\s\-/.,']*(\d{2}|\d{4})$"
 )
+# Something must stand between the day and the year: "apr 2026" is a month and a year, never
+# the 20th of April 2026.
 _MONTH_NAME_DAY = re.compile(
-    r"^([a-z]+)[\s\-/.]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-/.']*(\d{2}|\d{4})$"
+    r"^([a-z]+)[\s\-/.]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-/.']+(\d{2}|\d{4})$"
 )
+# A time printed after the date, such as "14:32" or "2:32 pm", is not part of it.
+_TIME = re.compile(r"[\s,]+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:am|pm|hrs)?$")
+# Receipt Lens reads bills from this century. An earlier year is a misread.
+_FIRST_YEAR = 2000
 
 
 @dataclass(frozen=True)
@@ -66,6 +72,8 @@ def _year(text: str) -> int:
 
 
 def _make(year: int, month: int, day: int) -> date | None:
+    if year < _FIRST_YEAR:
+        return None
     try:
         return date(year, month, day)
     except ValueError:
@@ -96,7 +104,7 @@ def _parse(text: str) -> tuple[date | None, bool]:
 
 def read_printed_date(raw: str | None, today: date) -> ReadDate:
     """Read the date exactly as printed on the bill and say what, if anything, is wrong with it."""
-    text = (raw or "").strip().lower()
+    text = _TIME.sub("", (raw or "").strip().lower())
     if not text:
         return ReadDate(None, "date_missing")
     found, ambiguous = _parse(text)

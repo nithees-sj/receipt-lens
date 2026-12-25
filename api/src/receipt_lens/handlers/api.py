@@ -25,6 +25,7 @@ from receipt_lens import bill_rules, csv_export, spending, storage
 from receipt_lens.auth import (
     Caller,
     NotSignedIn,
+    address_group,
     address_hash,
     caller_from_claims,
     from_cloudfront,
@@ -314,7 +315,9 @@ def start_guest() -> GuestSession:
         # Logged without the address, so the live run can check the header arrives.
         logger.warning("viewer address header missing; limiting guests by connection address")
     try:
-        counters.take(guest_counters(address_hash(ip, origin_secret()), now, config.limits()))
+        counters.take(
+            guest_counters(address_hash(address_group(ip), origin_secret()), now, config.limits())
+        )
     except repo.LimitReached as error:
         metrics.add_metric(name="GuestsRefused", unit=MetricUnit.Count, value=1)
         raise ApiError(
@@ -653,10 +656,10 @@ def delete_bill(bill_id: BillId) -> Response[None]:
     refund = []
     if record.state is BillState.UPLOADING:
         refund = [Counter(key, 0, "", 0) for key in record.counted]
-    repo.delete_bill(record, refund)
+    refunded = repo.delete_bill(record, refund)
     if record.photo_key:
         storage.delete_photo(record.photo_key)
-    logger.info("bill deleted", extra={"bill_id": bill_id, "refunded": bool(refund)})
+    logger.info("bill deleted", extra={"bill_id": bill_id, "refunded": refunded})
     return Response(status_code=204)
 
 

@@ -92,7 +92,6 @@
         "iam:ListInstanceProfilesForRole",
         "iam:UpdateRole",
         "iam:UpdateRoleDescription",
-        "iam:UpdateAssumeRolePolicy",
         "iam:TagRole",
         "iam:UntagRole",
         "iam:DeleteRole"

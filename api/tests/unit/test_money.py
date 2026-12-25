@@ -1,6 +1,18 @@
+import re
+from pathlib import Path
+
 import pytest
 
-from receipt_lens.money import AmountError, allowance_minor, decimals_for, plain, to_minor
+from receipt_lens import money
+from receipt_lens.money import (
+    MAX_MINOR,
+    AmountError,
+    allowance_minor,
+    decimals_for,
+    is_known_currency,
+    plain,
+    to_minor,
+)
 
 
 @pytest.mark.parametrize(
@@ -56,3 +68,64 @@ def test_decimals_and_allowance_follow_the_currency() -> None:
 )
 def test_plain_writes_only_digits_minus_and_point(minor: int, currency: str, text: str) -> None:
     assert plain(minor, currency) == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "12,34",  # not a grouping: perhaps 12.34 with a decimal comma, perhaps a misread
+        "10,00",  # a European decimal comma
+        "1,23,4567.00",
+        "1234,567",
+        "1,2345",
+        ",123",
+    ],
+)
+def test_commas_only_count_where_a_grouping_puts_them(text: str) -> None:
+    with pytest.raises(AmountError):
+        to_minor(text, "INR")
+
+
+@pytest.mark.parametrize(
+    ("text", "minor"),
+    [("1,234", 123400), ("12,34,567.89", 123456789), ("1,234,567.89", 123456789)],
+)
+def test_both_groupings_still_read(text: str, minor: int) -> None:
+    assert to_minor(text, "INR") == minor
+
+
+def test_an_amount_bigger_than_any_bill_is_a_misread() -> None:
+    assert to_minor("100,000,000,000.00", "INR") == MAX_MINOR  # ₹10,000 crore is the most
+    for text in ("100,000,000,000.01", "99999999999999.99", "-99999999999999.99"):
+        with pytest.raises(AmountError):
+            to_minor(text, "INR")
+
+
+@pytest.mark.parametrize(
+    ("currency", "places"),
+    [
+        ("CLP", 0),
+        ("ISK", 0),
+        ("XOF", 0),
+        ("JOD", 3),
+        ("TND", 3),
+        ("LYD", 3),
+        ("IQD", 3),
+        ("EUR", 2),
+    ],
+)
+def test_minor_units_follow_iso_4217(currency: str, places: int) -> None:
+    assert decimals_for(currency) == places
+
+
+def test_only_real_currency_codes_are_known() -> None:
+    assert is_known_currency("INR") and is_known_currency("AED")
+    assert not is_known_currency("ZZZ") and not is_known_currency("RS")
+
+
+def test_the_web_uses_the_same_minor_units() -> None:
+    # The browser formats amounts with its own copy of this table: CLP 1200 must not show as 12.00.
+    source = (Path(__file__).parents[3] / "web/src/lib/money.ts").read_text(encoding="utf-8")
+    table = source.split("const DECIMALS", 1)[1].split("};", 1)[0]
+    web = {code: int(places) for code, places in re.findall(r"([A-Z]{3}): ([0-9])", table)}
+    assert web == money._DECIMALS

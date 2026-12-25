@@ -3,6 +3,7 @@ import pytest
 from receipt_lens.auth import (
     Caller,
     NotSignedIn,
+    address_group,
     address_hash,
     caller_from_claims,
     from_cloudfront,
@@ -79,3 +80,18 @@ def test_addresses_are_hashed_with_a_key() -> None:
     assert first != address_hash("198.51.100.7", "key-two")
     assert "198" not in first
     assert len(first) == 32
+
+
+@pytest.mark.parametrize(
+    ("ip", "group"),
+    [
+        ("198.51.100.7", "198.51.100.7"),
+        ("2001:db8:1:2:aaaa::1", "2001:db8:1:2::/64"),
+        ("2001:db8:1:2:ffff:ffff:ffff:ffff", "2001:db8:1:2::/64"),
+        ("2001:db8:1:3::1", "2001:db8:1:3::/64"),
+        ("::ffff:198.51.100.7", "198.51.100.7"),
+        ("not an address", "not an address"),
+    ],
+)
+def test_guest_limits_count_an_ipv4_address_or_an_ipv6_network(ip: str, group: str) -> None:
+    assert address_group(ip) == group

@@ -8,10 +8,11 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
 
+from receipt_lens.money import MAX_MINOR
 from receipt_lens.states import BillState
 
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
-MAX_AMOUNT = 10**13
+MAX_AMOUNT = MAX_MINOR
 
 
 class Category(StrEnum):
@@ -31,6 +32,7 @@ Reason = Literal[
     "date_future",
     "date_ambiguous",
     "total_unreadable",
+    "amount_unreadable",
     "two_bills",
     "possible_repeat",
     "currency_unclear",

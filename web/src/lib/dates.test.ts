@@ -56,3 +56,9 @@ describe('date arithmetic', () => {
     expect(() => addDays('nope', 1)).toThrow(RangeError);
   });
 });
+
+describe('years before 100', () => {
+  it('are not moved into the 1900s', () => {
+    expect(addDays('0026-01-05', 1)).toBe('0026-01-06');
+  });
+});

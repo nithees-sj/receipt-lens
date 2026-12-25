@@ -64,3 +64,12 @@ describe('parseMoneyInput', () => {
     }
   });
 });
+
+describe('currencies whose minor unit is not hundredths', () => {
+  it('shows and reads them in their own minor units', () => {
+    expect(formatMoney(1200, 'CLP')).toBe('CLP 1,200');
+    expect(formatMoney(12500, 'JOD')).toBe('JOD 12.500');
+    expect(formatMoney(500, 'ISK')).toBe('ISK 500');
+    expect(parseMoneyInput('1200', 'CLP')).toBe(1200);
+  });
+});

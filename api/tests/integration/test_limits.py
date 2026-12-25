@@ -7,7 +7,8 @@ import pytest
 
 from api.tests.integration.support import Stack, User, photo_bytes
 from receipt_lens.dates import IST, next_midnight_ist
-from receipt_lens.repo import counters
+from receipt_lens.limits import Counter
+from receipt_lens.repo import bills, counters
 
 
 def different_photo(number: int) -> bytes:
@@ -71,6 +72,53 @@ def test_removing_an_upload_that_never_arrived_gives_the_read_back(stack: Stack)
     assert stack.call("GET", "/me", user=guest).json["reads"]["used"] == 1
     stack.call("DELETE", f"/bills/{created.json['bill']['billId']}", user=guest)
     assert stack.call("GET", "/me", user=guest).json["reads"]["used"] == 0
+
+
+def _app_reads_used() -> int:
+    return counters.count(f"READS#APP#{datetime.now(IST).date().isoformat()}")
+
+
+def test_deletes_sent_at_the_same_moment_give_one_read_back_once(stack: Stack) -> None:
+    # Four DELETE requests that all read the bill while it was still waiting for its photo,
+    # before any of them wrote: only the first may give the read back.
+    person = stack.member()
+    for n in range(3):
+        start(stack, person, n)
+    bill_id = stack.call("GET", "/bills", user=person).json["bills"][0]["billId"]
+    seen = bills.get_bill(person.user_id, bill_id)
+    assert seen is not None
+    refund = [Counter(key, 0, "", 0) for key in seen.counted]
+    given_back = [bills.delete_bill(seen, refund) for _ in range(4)]
+    assert stack.call("GET", "/me", user=person).json["reads"]["used"] == 2
+    assert _app_reads_used() == 2
+    assert given_back == [True, False, False, False]
+
+
+def test_a_delete_that_loses_the_race_to_the_worker_gives_nothing_back(stack: Stack) -> None:
+    person = stack.member()
+    bill_id = stack.add_photo(person, different_photo(0), say_uploaded=False)
+    seen = bills.get_bill(person.user_id, bill_id)
+    assert seen is not None
+    # The worker claims the bill after the delete read it, before the delete wrote.
+    assert bills.claim(person.user_id, bill_id, "token", datetime.now(IST), 60) is not None
+    refund = [Counter(key, 0, "", 0) for key in seen.counted]
+    given_back = bills.delete_bill(seen, refund)
+    assert stack.call("GET", "/me", user=person).json["reads"]["used"] == 1
+    assert bills.get_bill(person.user_id, bill_id) is None
+    assert given_back is False
+
+
+def test_a_counter_already_gone_does_not_block_the_other_refunds(stack: Stack) -> None:
+    person = stack.member()
+    start(stack, person, 0)
+    bill_id = stack.call("GET", "/bills", user=person).json["bills"][0]["billId"]
+    seen = bills.get_bill(person.user_id, bill_id)
+    assert seen is not None
+    gone = "READS#USER#nobody#2000-01-01"  # never counted, as if it had expired
+    refund = [Counter(key, 0, "", 0) for key in [*seen.counted, gone]]
+    assert bills.delete_bill(seen, refund) is True
+    assert stack.call("GET", "/me", user=person).json["reads"]["used"] == 0
+    assert bills.get_bill(person.user_id, bill_id) is None
 
 
 def test_deleting_a_bill_that_was_read_does_not_give_the_read_back(stack: Stack) -> None:

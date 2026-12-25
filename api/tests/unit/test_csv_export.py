@@ -62,3 +62,8 @@ def test_rows_are_newest_first_with_numeric_amounts() -> None:
         ["2026-12-03", "'=cmd|' /C calc'!A0", "Food", "INR", "-450.00"],
     ]
     assert text.endswith("\r\n")
+
+
+def test_a_formula_after_leading_spaces_is_made_harmless_too() -> None:
+    assert safe_text("  =1+1") == "'  =1+1"
+    assert safe_text("  Shop") == "  Shop"

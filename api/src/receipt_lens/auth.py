@@ -8,6 +8,7 @@ which is public, cannot be used to go around CloudFront.
 
 import hashlib
 import hmac
+import ipaddress
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -73,6 +74,21 @@ def viewer_ip(headers: Mapping[str, str] | None, source_ip: str) -> str:
     if raw and ":" in raw:
         return raw.rsplit(":", 1)[0].strip("[]")
     return raw or source_ip
+
+
+def address_group(ip: str) -> str:
+    """What the per-address guest limit counts: one IPv4 address, or one IPv6 /64 network. A home
+    or a phone is given a whole /64 and can use any address in it, so counting single IPv6
+    addresses would let one visitor start as many guest sessions as they like."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.IPv6Network((address, 64), strict=False))
+    return str(address)
 
 
 def address_hash(ip: str, secret: str) -> str:
