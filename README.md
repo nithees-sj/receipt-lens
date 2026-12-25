@@ -45,7 +45,7 @@ More: [architecture and what happens when each part fails](docs/ARCHITECTURE.md)
 
 | What | Result | Where |
 |---|---|---|
-| Automated tests | 388 Python tests, 54 web unit tests, 37 end-to-end tests at phone and desktop sizes, 202 design checks, 22 screenshot comparisons: all pass | this computer and GitHub Actions |
+| Automated tests | 388 Python tests, 55 web unit tests, 37 end-to-end tests at phone and desktop sizes, 202 design checks, 22 screenshot comparisons: all pass | this computer and GitHub Actions |
 | Branch coverage of money, dates, total check, states, limits and sign-in | 100% (the build fails below it) | this computer |
 | Accessibility (axe, every screen and state) | 0 problems | this computer |
 | Lighthouse, mobile (performance / accessibility / best practices) | 96 to 97 / 100 / 100 on four pages; layout shift at most 0.065 | production build on this computer |

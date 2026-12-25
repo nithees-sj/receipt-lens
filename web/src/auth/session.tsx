@@ -70,11 +70,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     const stored = storedSession();
+    // The local session ends first, so a tab closed or a network lost during sign-out
+    // still leaves nobody signed in here. Revoking the refresh token is best effort.
+    endSession(null);
     if (stored) {
-      // Revoking is best effort: the local session ends either way.
       await cognito.revoke(stored.clientId, stored.refreshToken).catch(() => undefined);
     }
-    endSession(null);
   }, [endSession]);
 
   const value = useMemo<SessionValue>(

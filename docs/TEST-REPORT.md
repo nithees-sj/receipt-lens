@@ -13,14 +13,14 @@ What was tested, what really happened, and what is not tested yet. Every result 
 
 ## Latest results
 
-### `make check` on this computer, 25 December 2026, after the Stage 6 fixes: passed (exit 0)
+### `make check` on this computer, 25 December 2026, after the Stage 7 test fix: passed (exit 0)
 
 | Check | Result |
 |---|---|
 | ruff (lint) and mypy (strict types, 79 files) | clean |
 | pytest: unit, property, integration and contract tests | 388 passed |
 | Branch coverage | 95% overall; 100% of the money, dates, total check, states, limits and sign-in modules (241 statements, 58 branches) |
-| vitest (web logic) | 54 passed |
+| vitest (web logic and the session) | 55 passed |
 | Playwright end-to-end, phone and desktop | 37 passed, 1 skipped on purpose |
 | Design review (every screen and state at 360, 768, 1280 and 1536 px, with axe) | 202 passed, 7 skipped on purpose; zero accessibility problems |
 | Screenshot comparison | 22 passed |
@@ -38,13 +38,15 @@ Lighthouse, mobile, on the production build served on this computer (median of 3
 | / | 97 | 100 | 100 | 2.6 s | 0 |
 | /sign-in | 96 | 100 | 100 | 2.8 s | 0 |
 | /privacy | 97 | 100 | 100 | 2.5 s | 0.039 |
-| /behind-the-scenes | 96 | 100 | 100 | 2.7 s | 0.065 |
+| /behind-the-scenes | 96 | 100 | 100 | 2.6 s | 0.065 |
 
 These are local numbers. The live site's numbers are not measured yet.
 
 ### GitHub Actions
 
 The `check` workflow runs the same checks on a clean copy of the repo for every push. The last run seen, [51801367286](https://github.com/nithees-sj/receipt-lens/actions/runs/51801367286) for commit `b342855` (end of Stage 6, 25 December 2026), passed all four jobs: lint and unit tests; end-to-end, design review and Lighthouse; the visual comparison; and the Lambda image, Terraform, setup scripts and scans.
+
+A failed run, found and fixed: [51802561434](https://github.com/nithees-sj/receipt-lens/actions/runs/51802561434), for commit `3e90777` (a change to the docs only), failed three account tests at phone and desktop sizes. The tests followed a link and typed the email at once, while React was still showing the previous screen: navigations render as transitions, the next screen's code loads on demand, and both screens have an Email field. The typing went into the old screen, the new one appeared empty, and the form refused to send. Reproduced on this computer under the CI settings (3 failures in 114 test runs), from the Playwright trace: the filled field belonged to the screen rendered first after the page load. Fixed in the tests, which now wait for the new screen's heading before typing and for sign-out to finish before leaving the page; the same stress run then gave 111 passed, 3 skipped on purpose, 0 failed. The trace also showed sign-out waiting for Cognito before ending the session in the browser, so a tab closed during sign-out stayed signed in. The session now ends first (`session.test.tsx`, which failed before the change). The workflow's failure uploads pointed at folders Playwright does not write to, which is why that run kept no traces; they now upload `.playwright/`.
 
 ### The live tests, run against the local stand-ins
 

@@ -7,6 +7,8 @@ test('a person creates an account, confirms it, signs out and signs back in', as
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
   await page.getByRole('link', { name: 'Create an account' }).click();
+  // Both screens have Email and Password: type only once the new one is showing.
+  await expect(page.getByRole('heading', { name: 'Create an account', level: 1 })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -25,6 +27,7 @@ test('a person creates an account, confirms it, signs out and signs back in', as
   await expect(page.getByRole('button', { name: 'Try it now' })).toBeVisible();
 
   await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('not-the-password');
   await page.getByRole('button', { name: 'Sign in' }).last().click();
@@ -51,9 +54,13 @@ test('a person who forgot their password sets a new one', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Bills', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Account' }).first().click();
   await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Try it now' })).toBeVisible();
 
   await page.goto('/sign-in');
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Forgot your password?', level: 1 }),
+  ).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send reset code' }).click();
   await page.getByLabel('Code').fill('654321');

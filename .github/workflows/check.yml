@@ -61,10 +61,12 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-reports
+          # Traces and screenshots of failed tests (outputDir in tests/*.config.ts) and Lighthouse.
           path: |
-            tests/test-results/
-            tests/playwright-report/
+            .playwright/e2e-results/
+            .playwright/results/
             tests/lighthouse/reports/
+          include-hidden-files: true
           retention-days: 7
 
   visual:
@@ -85,7 +87,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-diffs
-          path: tests/test-results/
+          path: .playwright/results/
+          include-hidden-files: true
           retention-days: 7
 
   cloud:
