@@ -85,7 +85,7 @@ What to do when an alarm fires: [runbook](docs/RUNBOOK.md).
 
 ## Cost
 
-Idle: about $0 a month within AWS's always-free allowances (under $4 at list price, nearly all of it alarms). The model costs $0.35 per million input tokens and $2.95 per million output tokens; the cost of 100 bills is measured by the live test. The app reads at most 200 bills a day, and every app role is limited to Amazon Nova models. Prices, sources and sums: [COST.md](docs/COST.md).
+Idle: about $0 a month within AWS's always-free allowances (under $4 at list price, all of it alarms and custom metrics). The model costs $0.35 per million input tokens and $2.95 per million output tokens; the cost of 100 bills is measured by the live test. The app reads at most 200 bills a day, and every app role is limited to Amazon Nova models. Prices, sources and sums: [COST.md](docs/COST.md).
 
 ## Known limits
 
