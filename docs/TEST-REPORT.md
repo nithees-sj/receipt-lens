@@ -44,7 +44,7 @@ These are local numbers. The live site's numbers are not measured yet.
 
 ### GitHub Actions
 
-The `check` workflow runs the same checks on a clean copy of the repo for every push. The last run seen, for commit `268eaae` (end of Stage 5), passed all four jobs: lint and unit tests; end-to-end, design review and Lighthouse; the visual comparison; and the Lambda image, Terraform, setup scripts and scans.
+The `check` workflow runs the same checks on a clean copy of the repo for every push. The last run seen, [51801367286](https://github.com/nithees-sj/receipt-lens/actions/runs/51801367286) for commit `b342855` (end of Stage 6, 25 December 2026), passed all four jobs: lint and unit tests; end-to-end, design review and Lighthouse; the visual comparison; and the Lambda image, Terraform, setup scripts and scans.
 
 ### The live tests, run against the local stand-ins
 
@@ -52,7 +52,7 @@ This only tests the tests: the fake reader knows only the sample photos, so thes
 
 | Test | Result |
 |---|---|
-| load (100 bills at once) | 100 of 100 finished in 11.7 s; none lost, none counted twice |
+| load (100 bills at once) | 100 of 100 finished in 11.7 s; none lost, none counted twice. Run again on 25 December 2026 at the end of Stage 7: 100 of 100 in 6.9 s, none read twice |
 | faults (every fifth AI call failing once, duplicate messages) | 4 of 4 meant-to-fail bills finished; 5 of 5 duplicates refused |
 | deletion | nothing left for a member or an expired guest |
 | accuracy | not meaningful locally (the fake reader) |
@@ -149,7 +149,7 @@ An independent review read the whole repo. It found no way to reach another pers
 | One IPv6 visitor could start many guest sessions | Medium | Fixed: counted per /64. |
 | The boundary allowed every Bedrock model | Low | Fixed: Nova only. |
 | The deploy role could change an app role's trust policy | Low | Fixed: removed. |
-| The daily pool of 200 reads can be used up by someone starting bills they never send | Medium | Known limit. The pool is there to cap cost, and someone sending real photos uses it up the same way. It refills at midnight. |
+| The daily pool of 200 reads can be used up on purpose: by starting bills and never sending the photo (each read is held for up to an hour, until the janitor gives it back) or by sending files that are not photos (the read is not given back) | Medium | Known limit. The pool is there to cap cost, and someone sending real photos uses it up the same way. It refills at midnight. |
 | One throttle (20 requests a second) is shared by everyone | Medium-low | Known limit. A per-visitor limit needs AWS WAF, which cannot be attached to CloudFront on this kind of account (and costs money every month). |
 | An upload form can be used again for 5 minutes, after the photo was read | Low | Known limit. Only the owner sees the new file, and the model never does. |
 | The Cognito default email sender sends at most 50 emails a day | Low | Known limit, written in the plan (G13). |
