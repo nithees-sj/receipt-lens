@@ -11,7 +11,9 @@
 # so the same source gives the same hash and Terraform only redeploys real changes.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# -P: the real folder, not a symlink to it, so the path check below looks for the path
+# the tools actually write.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 uv="${UV:-$root/.tools/uv-venv/bin/uv}"
 python="$root/api/.venv/bin/python"
 build="$root/api/build"
@@ -48,14 +50,28 @@ fi
   "${platform_args[@]}" --only-binary :all: --no-deps --require-hashes \
   -r "$build/requirements.txt"
 
+# Console scripts such as bin/ulid start with this machine's venv path, and Lambda never
+# runs them. Their RECORD lines go too: they hold those scripts' hashes.
+rm -rf "${out:?}/bin"
+find "$out" -path '*.dist-info/RECORD' -exec sed -i '/^bin\//d' {} +
+
 # The package itself, without the local development server (it needs moto).
 cp -R "$root/api/src/receipt_lens" "$out/receipt_lens"
 rm -rf "$out/receipt_lens/local"
 find "$out" -name __pycache__ -type d -prune -exec rm -rf {} +
 
 # Compile ahead of time: /var/task is read-only, so Lambda would otherwise compile every
-# module on each cold start. unchecked-hash bytecode never consults file times.
-"$python" -m compileall -q -j 0 --invalidation-mode unchecked-hash "$out" >/dev/null
+# module on each cold start. unchecked-hash bytecode never consults file times. Each .pyc
+# records its source path: record where Lambda puts the code, /var/task, not this
+# machine's build folder, so tracebacks are right and the zip is the same wherever it is built.
+"$python" -m compileall -q -j 0 --invalidation-mode unchecked-hash -s "$out" -p /var/task \
+  "$out" >/dev/null
+
+# Nothing in the zip may name the folder it was built in (a home folder holds a username).
+if command grep -rlF -- "$root" "$out"; then
+  echo "build_lambda.sh: the files above contain the build folder path $root" >&2
+  exit 1
+fi
 
 "$python" - "$out" "$zip" <<'PY'
 import os
