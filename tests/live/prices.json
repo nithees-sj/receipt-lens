@@ -1,8 +1,8 @@
 {
   "model": "global.amazon.nova-2-lite-v1:0",
-  "inputUsdPerMillionTokens": null,
-  "outputUsdPerMillionTokens": null,
-  "source": "https://aws.amazon.com/bedrock/pricing/",
-  "checked": null,
-  "note": "Fill both prices and the date from the source page before the cost test means anything. Never guess them."
+  "inputUsdPerMillionTokens": 0.35,
+  "outputUsdPerMillionTokens": 2.95,
+  "source": "AWS Price List API, offer AmazonBedrock, region ap-south-1, version 20261223182958: usage types APS3-Nova2.0Lite-input-tokens-cross-region-global ($0.00035 per 1K) and APS3-Nova2.0Lite-output-tokens-cross-region-global ($0.00295 per 1K), effective 2026-12-01. https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261223182958/ap-south-1/index.json",
+  "checked": "2026-12-25",
+  "note": "Standard on-demand prices for the global inference profile billed in Mumbai (not batch, flex or priority). Check again before each live cost test; never guess them."
 }
