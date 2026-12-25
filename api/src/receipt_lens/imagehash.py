@@ -20,7 +20,8 @@ def dhash(image_bytes: bytes) -> int:
     """Return a 256-bit difference hash of an encoded image."""
     with Image.open(BytesIO(image_bytes)) as image:
         small = image.convert("L").resize((_WIDTH, _HEIGHT), Image.Resampling.LANCZOS)
-        pixels = list(small.get_flattened_data())
+        # Greyscale (mode L) pixels are single ints from 0 to 255.
+        pixels = [int(p) for p in small.get_flattened_data()]  # type: ignore[arg-type]
     bits = 0
     for row in range(_HEIGHT):
         for col in range(_WIDTH - 1):

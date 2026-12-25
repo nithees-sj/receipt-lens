@@ -34,7 +34,9 @@ export function Privacy() {
         <p>
           The app runs in Amazon Web Services in Mumbai. To read a bill, the photo is sent to Amazon
           Bedrock. Bedrock may answer the request from an AWS Region outside India, so your photo
-          may be processed outside India. Amazon does not use it to train models.
+          may be processed outside India. Bedrock does not use your photos to improve its models and
+          does not share them with model providers (see the{' '}
+          <a href="https://aws.amazon.com/bedrock/faqs/">Amazon Bedrock FAQs</a>).
         </p>
         <h2>What is not collected</h2>
         <p>There are no trackers, no analytics, no adverts and no third-party scripts.</p>

@@ -1,5 +1,6 @@
 """The generated answer files must agree and point at real, distinguishable photos."""
 
+import hashlib
 import json
 from io import BytesIO
 from itertools import combinations
@@ -58,3 +59,10 @@ def test_a_browser_style_reencode_still_matches() -> None:
             buffer = BytesIO()
             smaller.save(buffer, "JPEG", quality=70)
         assert distance(dhash(buffer.getvalue()), int(str(item["photoHash"]), 16)) <= MATCH_BITS
+
+
+def test_sha256_matches_the_photo_file() -> None:
+    """The API uses these to spot a guest adding one of their own sample photos again."""
+    for item in _every_photo():
+        data = (PHOTOS.parent / str(item["photo"])).read_bytes()
+        assert item["photoSha256"] == hashlib.sha256(data).hexdigest()

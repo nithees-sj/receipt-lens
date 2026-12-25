@@ -39,7 +39,9 @@ def handwritten_note() -> Image.Image:
         pen.line([(0, y), (width, y)], fill=_RULE, width=2)
     pen.line([(110, 0), (110, height)], fill=(222, 150, 150), width=3)
     for index, text in enumerate(NOTE_LINES):
-        pen.text((140 + (index % 3) * 4, 150 + index * line_height - 58), text, font=font, fill=_INK)
+        pen.text(
+            (140 + (index % 3) * 4, 150 + index * line_height - 58), text, font=font, fill=_INK
+        )
     return page
 
 

@@ -68,7 +68,7 @@ async function raise(response: Response): Promise<never> {
   const body: unknown = await response.json().catch(() => null);
   if (response.status === 401) onUnauthorised();
   if (isApiError(body)) {
-    throw new ApiProblem(response.status, body.code, body.message, body.details ?? {});
+    throw new ApiProblem(response.status, body.code, body.message, body.details);
   }
   throw new ApiProblem(
     response.status,

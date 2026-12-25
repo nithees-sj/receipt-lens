@@ -102,6 +102,10 @@ export function BehindTheScenes() {
               `${(s.averageReadMs / 1000).toFixed(1)} seconds`
             )}
           </dd>
+          <dt>Messages on the queue</dt>
+          <dd>{s.queueDepth ?? <Unmeasured />}</dd>
+          <dt>Set aside after five failed tries</dt>
+          <dd>{s.deadLetters ?? <Unmeasured />}</dd>
         </dl>
         <p className={styles.updated}>
           Updated {formatMoment(s.measuredAt)}. This page refreshes every 10 seconds. Today means

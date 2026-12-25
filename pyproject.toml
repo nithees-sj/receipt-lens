@@ -10,11 +10,14 @@ select = [
   "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH", "S", "BLE",
   "PL", "RUF", "DTZ", "T20", "ERA",
 ]
-ignore = ["PLR0913", "PLR2004"]
+# E501: `ruff format` wraps code at 100; what is left is prose in strings.
+# N818: exceptions are named for what happened (DuplicatePhoto, LimitReached), not "...Error".
+ignore = ["PLR0913", "PLR2004", "E501", "N818"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S101", "S105", "S106", "PLR2004"]
 "**/conftest.py" = ["S101", "S105", "S106"]
+"api/tests/**/*.py" = ["S101", "S105", "S106"]
 # The sample generator draws noise with a seeded generator; it is not cryptography.
 "tests/bills/*.py" = ["S311"]
 
@@ -39,3 +42,14 @@ testpaths = ["api/tests", "tests/bills", "tests/fonts"]
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true
 filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["receipt_lens"]
+# The contract test runs the local server as its own process; measure it there too.
+patch = ["subprocess"]
+sigterm = true
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true

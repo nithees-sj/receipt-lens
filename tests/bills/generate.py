@@ -8,6 +8,7 @@ package (to seed guest accounts and drive the fake reader) and the web app
 keeps them that way.
 """
 
+import hashlib
 import json
 from io import BytesIO
 from pathlib import Path
@@ -37,13 +38,14 @@ def _jpeg(image: Image.Image, quality: int = JPEG_QUALITY) -> bytes:
     return buffer.getvalue()
 
 
-def answer(spec: BillSpec, sample_set: str, photo: str, photo_hash: int) -> dict[str, Any]:
+def answer(spec: BillSpec, sample_set: str, photo: str, full: bytes) -> dict[str, Any]:
     """The known answer for one bill, in the API's field names."""
     return {
         "sampleId": spec.sample_id,
         "set": sample_set,
         "photo": photo,
-        "photoHash": f"{photo_hash:016x}",
+        "photoHash": f"{dhash(full):016x}",
+        "photoSha256": hashlib.sha256(full).hexdigest(),
         "shopName": spec.shop_name,
         "billDate": spec.bill_date.isoformat(),
         "billDateRaw": f"{spec.bill_date:%d/%m/%Y}",
@@ -84,7 +86,7 @@ def draw_set(specs: tuple[BillSpec, ...], sample_set: str, strength: float) -> l
         name = f"{number:02d}-{spec.slug}"
         photo = age(render(spec), seed=spec.seed, strength=strength)
         full = _write_photo(folder, name, photo)
-        answers.append(answer(spec, sample_set, f"samples/{sample_set}/{name}.jpg", dhash(full)))
+        answers.append(answer(spec, sample_set, f"samples/{sample_set}/{name}.jpg", full))
     return answers
 
 
@@ -105,6 +107,7 @@ def draw_edge() -> list[dict[str, Any]]:
                 "sampleId": sample_id,
                 "photo": f"samples/edge/{name}.jpg",
                 "photoHash": f"{dhash(full):016x}",
+                "photoSha256": hashlib.sha256(full).hexdigest(),
                 "result": result,
             }
         )

@@ -1,0 +1,2630 @@
+{
+  "components": {
+    "schemas": {
+      "Accuracy": {
+        "properties": {
+          "datePercent": {
+            "title": "Datepercent",
+            "type": "number"
+          },
+          "shopPercent": {
+            "title": "Shoppercent",
+            "type": "number"
+          },
+          "totalPercent": {
+            "title": "Totalpercent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalPercent",
+          "datePercent",
+          "shopPercent"
+        ],
+        "title": "Accuracy",
+        "type": "object"
+      },
+      "Adjustment": {
+        "properties": {
+          "amountMinor": {
+            "maximum": 10000000000000.0,
+            "minimum": -10000000000000.0,
+            "title": "Amountminor",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "tax",
+              "charge",
+              "discount",
+              "round_off"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "amountMinor"
+        ],
+        "title": "Adjustment",
+        "type": "object"
+      },
+      "ApiErrorBody": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "ApiErrorBody",
+        "type": "object"
+      },
+      "Bill": {
+        "properties": {
+          "adjustments": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "billDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billdate"
+          },
+          "billDateRaw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billdateraw"
+          },
+          "billId": {
+            "title": "Billid",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Category"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categorySource": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ai",
+                  "shop_rule",
+                  "person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categorysource"
+          },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TotalCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "effectiveDate": {
+            "format": "date",
+            "title": "Effectivedate",
+            "type": "string"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Failure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Item-Output"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photourl"
+          },
+          "quality": {
+            "default": [],
+            "items": {
+              "enum": [
+                "blurry",
+                "dark",
+                "cut_off",
+                "rotated",
+                "handwritten"
+              ],
+              "type": "string"
+            },
+            "title": "Quality",
+            "type": "array"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "enum": [
+                "total_mismatch",
+                "date_missing",
+                "date_future",
+                "date_ambiguous",
+                "total_unreadable",
+                "two_bills",
+                "possible_repeat",
+                "currency_unclear"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "repeatOf": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepeatOf"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retriesLeft": {
+            "default": 0,
+            "title": "Retriesleft",
+            "type": "integer"
+          },
+          "shopName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shopname"
+          },
+          "source": {
+            "enum": [
+              "upload",
+              "sample_photo",
+              "sample"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BillState"
+          },
+          "totalMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totalminor"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "billId",
+          "state",
+          "version",
+          "shopName",
+          "billDate",
+          "effectiveDate",
+          "currency",
+          "totalMinor",
+          "category",
+          "source",
+          "reasons",
+          "createdAt",
+          "updatedAt",
+          "billDateRaw",
+          "items",
+          "adjustments",
+          "check",
+          "categorySource",
+          "repeatOf",
+          "quality",
+          "reading",
+          "failure",
+          "retriesLeft",
+          "photoUrl"
+        ],
+        "title": "Bill",
+        "type": "object"
+      },
+      "BillCorrection": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "maxItems": 50,
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "billDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billdate"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Category"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "default": "INR",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item-Input"
+            },
+            "maxItems": 200,
+            "title": "Items",
+            "type": "array"
+          },
+          "shopName": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shopname"
+          },
+          "totalMinor": {
+            "anyOf": [
+              {
+                "maximum": 10000000000000.0,
+                "minimum": -10000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totalminor"
+          }
+        },
+        "required": [
+          "shopName",
+          "billDate",
+          "category",
+          "items",
+          "adjustments",
+          "totalMinor"
+        ],
+        "title": "BillCorrection",
+        "type": "object"
+      },
+      "BillList": {
+        "properties": {
+          "bills": {
+            "items": {
+              "$ref": "#/components/schemas/BillSummary"
+            },
+            "title": "Bills",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "bills",
+          "nextCursor"
+        ],
+        "title": "BillList",
+        "type": "object"
+      },
+      "BillState": {
+        "enum": [
+          "uploading",
+          "waiting",
+          "reading",
+          "done",
+          "needs_check",
+          "failed",
+          "not_bill"
+        ],
+        "title": "BillState",
+        "type": "string"
+      },
+      "BillSummary": {
+        "properties": {
+          "billDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billdate"
+          },
+          "billId": {
+            "title": "Billid",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Category"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "effectiveDate": {
+            "format": "date",
+            "title": "Effectivedate",
+            "type": "string"
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "enum": [
+                "total_mismatch",
+                "date_missing",
+                "date_future",
+                "date_ambiguous",
+                "total_unreadable",
+                "two_bills",
+                "possible_repeat",
+                "currency_unclear"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "shopName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shopname"
+          },
+          "source": {
+            "enum": [
+              "upload",
+              "sample_photo",
+              "sample"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BillState"
+          },
+          "totalMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totalminor"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "billId",
+          "state",
+          "version",
+          "shopName",
+          "billDate",
+          "effectiveDate",
+          "currency",
+          "totalMinor",
+          "category",
+          "source",
+          "reasons",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "BillSummary",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "Groceries",
+          "Food",
+          "Travel",
+          "Health",
+          "Home",
+          "Shopping",
+          "Bills and utilities",
+          "Other"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "CategoryTotal": {
+        "properties": {
+          "billCount": {
+            "title": "Billcount",
+            "type": "integer"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "totalMinor": {
+            "title": "Totalminor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "totalMinor",
+          "billCount"
+        ],
+        "title": "CategoryTotal",
+        "type": "object"
+      },
+      "CreateBillRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "maximum": 8388608.0,
+            "minimum": 1.0,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "height": {
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "source": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "sample_photo"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "width": {
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sha256",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "title": "CreateBillRequest",
+        "type": "object"
+      },
+      "CreateBillResponse": {
+        "properties": {
+          "bill": {
+            "$ref": "#/components/schemas/BillSummary"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/UploadForm"
+          }
+        },
+        "required": [
+          "bill",
+          "upload"
+        ],
+        "title": "CreateBillResponse",
+        "type": "object"
+      },
+      "CurrencySpending": {
+        "properties": {
+          "billCount": {
+            "title": "Billcount",
+            "type": "integer"
+          },
+          "byCategory": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryTotal"
+            },
+            "title": "Bycategory",
+            "type": "array"
+          },
+          "byDay": {
+            "items": {
+              "$ref": "#/components/schemas/DayTotal"
+            },
+            "title": "Byday",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "previousTotalMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previoustotalminor"
+          },
+          "topShops": {
+            "items": {
+              "$ref": "#/components/schemas/ShopTotal"
+            },
+            "title": "Topshops",
+            "type": "array"
+          },
+          "totalMinor": {
+            "title": "Totalminor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "totalMinor",
+          "previousTotalMinor",
+          "billCount",
+          "byCategory",
+          "byDay",
+          "topShops"
+        ],
+        "title": "CurrencySpending",
+        "type": "object"
+      },
+      "DayTotal": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "totalMinor": {
+            "title": "Totalminor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "totalMinor"
+        ],
+        "title": "DayTotal",
+        "type": "object"
+      },
+      "Failure": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Failure",
+        "type": "object"
+      },
+      "GuestSession": {
+        "properties": {
+          "accessToken": {
+            "title": "Accesstoken",
+            "type": "string"
+          },
+          "clientId": {
+            "title": "Clientid",
+            "type": "string"
+          },
+          "expiresIn": {
+            "title": "Expiresin",
+            "type": "integer"
+          },
+          "refreshToken": {
+            "title": "Refreshtoken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn",
+          "clientId"
+        ],
+        "title": "GuestSession",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "Item-Input": {
+        "properties": {
+          "amountMinor": {
+            "maximum": 10000000000000.0,
+            "minimum": -10000000000000.0,
+            "title": "Amountminor",
+            "type": "integer"
+          },
+          "description": {
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "required": [
+          "description",
+          "amountMinor"
+        ],
+        "title": "Item",
+        "type": "object"
+      },
+      "Item-Output": {
+        "properties": {
+          "amountMinor": {
+            "maximum": 10000000000000.0,
+            "minimum": -10000000000000.0,
+            "title": "Amountminor",
+            "type": "integer"
+          },
+          "description": {
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "required": [
+          "description",
+          "quantity",
+          "amountMinor"
+        ],
+        "title": "Item",
+        "type": "object"
+      },
+      "LiveTest": {
+        "properties": {
+          "accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Accuracy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billsFinished": {
+            "title": "Billsfinished",
+            "type": "integer"
+          },
+          "billsSent": {
+            "title": "Billssent",
+            "type": "integer"
+          },
+          "costFor100BillsUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costfor100Billsusd"
+          },
+          "durationSeconds": {
+            "title": "Durationseconds",
+            "type": "number"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "ranAt": {
+            "title": "Ranat",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ranAt",
+          "passed",
+          "summary",
+          "billsSent",
+          "billsFinished",
+          "durationSeconds",
+          "accuracy",
+          "costFor100BillsUsd"
+        ],
+        "title": "LiveTest",
+        "type": "object"
+      },
+      "Me": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "guestExpiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guestexpiresat"
+          },
+          "isGuest": {
+            "title": "Isguest",
+            "type": "boolean"
+          },
+          "reads": {
+            "$ref": "#/components/schemas/Reads"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "isGuest",
+          "email",
+          "reads",
+          "guestExpiresAt"
+        ],
+        "title": "Me",
+        "type": "object"
+      },
+      "ReadingInfo": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "inputTokens": {
+            "title": "Inputtokens",
+            "type": "integer"
+          },
+          "latencyMs": {
+            "title": "Latencyms",
+            "type": "integer"
+          },
+          "modelId": {
+            "title": "Modelid",
+            "type": "string"
+          },
+          "outputTokens": {
+            "title": "Outputtokens",
+            "type": "integer"
+          },
+          "promptVersion": {
+            "title": "Promptversion",
+            "type": "string"
+          },
+          "readAt": {
+            "title": "Readat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "modelId",
+          "promptVersion",
+          "inputTokens",
+          "outputTokens",
+          "latencyMs",
+          "attempts",
+          "readAt"
+        ],
+        "title": "ReadingInfo",
+        "type": "object"
+      },
+      "Reads": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "resetsAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resetsat"
+          },
+          "scope": {
+            "enum": [
+              "guest",
+              "member",
+              "loadtest"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "used",
+          "limit",
+          "scope",
+          "resetsAt"
+        ],
+        "title": "Reads",
+        "type": "object"
+      },
+      "RepeatOf": {
+        "properties": {
+          "billDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billdate"
+          },
+          "billId": {
+            "title": "Billid",
+            "type": "string"
+          },
+          "shopName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shopname"
+          }
+        },
+        "required": [
+          "billId",
+          "shopName",
+          "billDate"
+        ],
+        "title": "RepeatOf",
+        "type": "object"
+      },
+      "ShopTotal": {
+        "properties": {
+          "billCount": {
+            "title": "Billcount",
+            "type": "integer"
+          },
+          "shopName": {
+            "title": "Shopname",
+            "type": "string"
+          },
+          "totalMinor": {
+            "title": "Totalminor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shopName",
+          "totalMinor",
+          "billCount"
+        ],
+        "title": "ShopTotal",
+        "type": "object"
+      },
+      "Spending": {
+        "properties": {
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencySpending"
+            },
+            "title": "Currencies",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "notCountedCount": {
+            "title": "Notcountedcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "currencies",
+          "notCountedCount"
+        ],
+        "title": "Spending",
+        "type": "object"
+      },
+      "Status": {
+        "properties": {
+          "averageReadMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagereadms"
+          },
+          "deadLetters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadletters"
+          },
+          "doneToday": {
+            "title": "Donetoday",
+            "type": "integer"
+          },
+          "failedToday": {
+            "title": "Failedtoday",
+            "type": "integer"
+          },
+          "lastLiveTest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveTest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measuredAt": {
+            "title": "Measuredat",
+            "type": "string"
+          },
+          "queueDepth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queuedepth"
+          },
+          "reading": {
+            "title": "Reading",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting",
+          "reading",
+          "doneToday",
+          "failedToday",
+          "averageReadMs",
+          "queueDepth",
+          "deadLetters",
+          "lastLiveTest",
+          "measuredAt"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "TotalCheck": {
+        "properties": {
+          "acceptedByPerson": {
+            "default": false,
+            "title": "Acceptedbyperson",
+            "type": "boolean"
+          },
+          "differenceMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Differenceminor"
+          },
+          "expectedMinor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedminor"
+          },
+          "itemsMinor": {
+            "title": "Itemsminor",
+            "type": "integer"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "boolean"
+          },
+          "taxMode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "added",
+                  "included",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxmode"
+          }
+        },
+        "required": [
+          "matched",
+          "taxMode",
+          "itemsMinor",
+          "expectedMinor",
+          "differenceMinor",
+          "acceptedByPerson"
+        ],
+        "title": "TotalCheck",
+        "type": "object"
+      },
+      "UploadForm": {
+        "properties": {
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "fields",
+          "expiresAt"
+        ],
+        "title": "UploadForm",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "cognito": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Bills are read by an AI model; amounts are integers in the currency's smallest unit.",
+    "title": "Receipt Lens API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/account": {
+      "delete": {
+        "operationId": "delete_account_account_delete",
+        "responses": {
+          "204": {
+            "content": {},
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Delete the account: photos, bills, counters and sign-in. Safe to send again.",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/bills": {
+      "get": {
+        "operationId": "list_bills_bills_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Category"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/BillState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Up to 25 bill ids, comma separated",
+            "in": "query",
+            "name": "ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 674,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Up to 25 bill ids, comma separated",
+              "title": "Ids"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillList"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "List bills, newest first, or poll some by id",
+        "tags": [
+          "bills"
+        ]
+      },
+      "post": {
+        "operationId": "create_bill_bills_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBillRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBillResponse"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The bill is in a state that does not allow this."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "A limit was reached."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Start adding a bill: counts one read and returns an upload form",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/bills/{bill_id}": {
+      "delete": {
+        "operationId": "delete_bill_bills__bill_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "content": {},
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Delete a bill and its photo. Gives the read back if the photo never arrived.",
+        "tags": [
+          "bills"
+        ]
+      },
+      "get": {
+        "operationId": "get_bill_bills__bill_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bill"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "One bill, with a link to its photo",
+        "tags": [
+          "bills"
+        ]
+      },
+      "patch": {
+        "operationId": "correct_bill_bills__bill_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The bill's version, from the last read. A save from an older version is refused.",
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "schema": {
+              "description": "The bill's version, from the last read. A save from an older version is refused.",
+              "pattern": "^[0-9]{1,9}$",
+              "title": "If-Match",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bill"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The bill is in a state that does not allow this."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Correct a bill. The checks run again on the corrected lines.",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/bills/{bill_id}/accept": {
+      "post": {
+        "operationId": "accept_bill_bills__bill_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The bill's version, from the last read. A save from an older version is refused.",
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "schema": {
+              "description": "The bill's version, from the last read. A save from an older version is refused.",
+              "pattern": "^[0-9]{1,9}$",
+              "title": "If-Match",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bill"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The bill is in a state that does not allow this."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Accept a bill as it is: a total that does not add up, or a likely repeat",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/bills/{bill_id}/retry": {
+      "post": {
+        "operationId": "retry_bill_bills__bill_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bill"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The bill is in a state that does not allow this."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Read a failed bill again. Does not count another read.",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/bills/{bill_id}/upload-form": {
+      "post": {
+        "operationId": "new_upload_form_bills__bill_id__upload_form_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadForm"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The bill is in a state that does not allow this."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "A fresh upload form for an upload that stopped. Does not count another read.",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/bills/{bill_id}/uploaded": {
+      "post": {
+        "operationId": "uploaded_bills__bill_id__uploaded_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillSummary"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not yours."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Say the photo has arrived. Safe to send twice.",
+        "tags": [
+          "bills"
+        ]
+      }
+    },
+    "/guest": {
+      "post": {
+        "operationId": "start_guest_guest_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestSession"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "A limit was reached."
+          }
+        },
+        "summary": "Start a 24-hour guest session with eight sample bills",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          }
+        },
+        "summary": "Deploy check",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "me_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "Who is signed in, and reads left",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/spending": {
+      "get": {
+        "operationId": "get_spending_spending_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Spending"
+                }
+              }
+            },
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "A month's spending, per currency",
+        "tags": [
+          "spending"
+        ]
+      }
+    },
+    "/spending/export": {
+      "get": {
+        "operationId": "export_spending_spending_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "CSV file"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorBody"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not signed in, or the sign-in has expired."
+          }
+        },
+        "security": [
+          {
+            "cognito": []
+          }
+        ],
+        "summary": "A month's done bills as CSV",
+        "tags": [
+          "spending"
+        ]
+      }
+    },
+    "/status": {
+      "get": {
+        "operationId": "status_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorBody"
+                }
+              }
+            },
+            "description": "The request is not valid."
+          }
+        },
+        "summary": "Behind the scenes: live counts",
+        "tags": [
+          "public"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ]
+}

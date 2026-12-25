@@ -340,6 +340,8 @@ export function handlers(store: Store) {
         reading: store.bills.filter((b) => b.state === 'reading').length,
         doneToday: readToday.filter((b) => b.state !== 'failed').length,
         failedToday: readToday.filter((b) => b.state === 'failed').length,
+        queueDepth: store.bills.filter((b) => b.state === 'waiting').length,
+        deadLetters: store.scenario === 'measured' ? 0 : null,
         averageReadMs:
           store.latencies.length > 0
             ? Math.round(store.latencies.reduce((a, b) => a + b, 0) / store.latencies.length)
@@ -465,6 +467,7 @@ export function handlers(store: Store) {
       const corrected = recheck({
         ...bill,
         ...change,
+        items: change.items.map((line) => ({ ...line, quantity: line.quantity ?? null })),
         categorySource: change.category === bill.category ? bill.categorySource : 'person',
         reasons: bill.reasons.filter((r) => r === 'possible_repeat'),
         version: bill.version + 1,

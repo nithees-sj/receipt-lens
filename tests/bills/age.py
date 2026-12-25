@@ -6,6 +6,7 @@ under a kitchen light.
 """
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import numpy.typing as npt
@@ -55,12 +56,12 @@ def _fade_print(paper: Pixels, rng: np.random.Generator, amount: float) -> Pixel
     patches = _smooth_noise(rng, (height, width), 6)[..., None]
     background = np.array([250, 250, 246], dtype=np.float32)
     weight = np.clip(amount * (0.5 + patches), 0, 0.8)
-    return paper * (1 - weight) + background * weight
+    return cast(Pixels, paper * (1 - weight) + background * weight)
 
 
 def _fold(paper: Pixels, rng: np.random.Generator, count: int) -> Pixels:
     """Draw soft crease lines: one side catches light, the other falls into shade."""
-    height, width = paper.shape[:2]
+    height = paper.shape[0]
     rows = np.arange(height, dtype=np.float32)[:, None, None]
     for _ in range(count):
         centre = float(rng.uniform(0.2, 0.8) * height)
@@ -77,7 +78,7 @@ def _crumple(paper: Pixels, rng: np.random.Generator) -> Pixels:
     across = np.linspace(0, np.pi, width, dtype=np.float32)
     curl = 0.93 + 0.07 * np.sin(across)[None, :]
     tint = np.array([0.99, 0.985, 0.96], dtype=np.float32)
-    return paper * (shading * curl)[..., None] * tint
+    return cast(Pixels, paper * (shading * curl)[..., None] * tint)
 
 
 def _table(rng: np.random.Generator) -> Pixels:
@@ -111,7 +112,7 @@ def _lighting(photo: Pixels, rng: np.random.Generator) -> Pixels:
     light_x = float(rng.uniform(0.2, 0.8) * width)
     light_y = float(rng.uniform(0.1, 0.5) * height)
     distance = np.hypot(xs - light_x, ys - light_y) / np.hypot(width, height)
-    return photo * (1.06 - 0.35 * distance)[..., None]
+    return cast(Pixels, photo * (1.06 - 0.35 * distance)[..., None])
 
 
 def _to_image(pixels: Pixels) -> Image.Image:
@@ -150,7 +151,7 @@ def age(
     shadow = Image.new("L", PHOTO_SIZE, 0)
     shadow.paste(mask, (left + 14, top + 18))
     blurred = np.asarray(shadow.filter(ImageFilter.GaussianBlur(18)), dtype=np.float32) / 255
-    table = table * (1 - look.shadow * blurred)[..., None]
+    table = cast(Pixels, table * (1 - look.shadow * blurred)[..., None])
 
     photo = _to_image(table)
     photo.paste(sheet, (left, top), mask)
