@@ -1,7 +1,11 @@
+/* Each part has its own row, named, so the hidden offline banner leaves an empty row instead
+   of moving the footer into the stretching one: the footer then sits at the bottom from the
+   first paint and does not jump down when a page arrives. */
 .shell {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: 'header' 'offline' 'main' 'footer';
 }
 
 .skip {
@@ -20,6 +24,7 @@
 }
 
 .header {
+  grid-area: header;
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -82,10 +87,12 @@
 }
 
 .offline {
+  grid-area: offline;
   padding: var(--space-2) var(--space-5);
 }
 
 .main {
+  grid-area: main;
   min-width: 0;
 }
 
@@ -94,6 +101,7 @@
 }
 
 .footer {
+  grid-area: footer;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-5);

@@ -264,3 +264,22 @@ export const SCREEN_STATES: ScreenState[] = [
   { name: 'privacy', path: '/privacy' },
   { name: 'not-found', path: '/no-such-page' },
 ];
+
+/** Open the mock build at a state: its scenario, session and path, then its action. */
+export async function open(page: Page, state: ScreenState): Promise<void> {
+  const params = new URLSearchParams();
+  params.set('scenario', state.scenario ?? 'guest');
+  if (state.session) params.set('session', state.session);
+  const [path, query = ''] = state.path.split('?');
+  for (const [key, value] of new URLSearchParams(query)) params.set(key, value);
+  await page.goto(`${path ?? '/'}?${params.toString()}`);
+  await page.evaluate(() => document.fonts.ready);
+  if (state.scenario !== 'loading') await page.waitForLoadState('networkidle');
+  if (state.offline) {
+    await page.context().setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  }
+  if (state.act) await state.act(page);
+  // Let any final paint and image decoding finish.
+  await page.waitForTimeout(300);
+}

@@ -1,12 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Browser tests. The design project runs against the mock build, so every
- * screen and state can be checked without a backend.
+ * Browser tests on the mock build, so every screen and state can be checked without a backend:
+ * the design review, and the visual comparison with committed baselines.
  */
 export default defineConfig({
   testDir: '.',
   outputDir: '../.playwright/results',
+  snapshotPathTemplate: '{testDir}/visual/baselines/{arg}{ext}',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list']],
@@ -21,6 +22,12 @@ export default defineConfig({
     {
       name: 'design',
       testMatch: 'design/**/*.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Run with visual/run.sh, inside the Playwright container.
+      name: 'visual',
+      testMatch: 'visual/**/*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
   ],

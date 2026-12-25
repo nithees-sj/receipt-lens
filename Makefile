@@ -15,10 +15,11 @@ WEB_ORIGIN := http://localhost:5173
 # read limits and sign-in checks.
 CORE := */receipt_lens/money.py,*/receipt_lens/dates.py,*/receipt_lens/total_check.py,*/receipt_lens/states.py,*/receipt_lens/limits.py,*/receipt_lens/auth.py
 
-.PHONY: help install dev dev-mock lint fmt test coverage-core openapi fresh check screenshots
+.PHONY: help install dev dev-mock lint fmt test coverage-core openapi fresh e2e design visual \
+	visual-update lighthouse check check-fast screenshots
 
 help: ## List the targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
 $(UV):
 	python3 -m venv .tools/uv-venv
@@ -49,11 +50,13 @@ lint: ## Ruff, mypy, ESLint, Prettier and TypeScript
 	npm run format:check --workspace web
 	npm run typecheck --workspace web
 	npm run typecheck --workspace tests
+	cd tests && npx prettier --check .
 
 fmt: ## Format and auto-fix
 	$(PY)/ruff check --fix api tests/bills tests/fonts
 	$(PY)/ruff format api tests/bills tests/fonts
 	npm run format --workspace web
+	cd tests && npx prettier --write .
 
 test: ## Python tests with branch coverage, then the web unit tests
 	$(PY)/pytest --cov --cov-report=term
@@ -71,7 +74,26 @@ fresh: ## Fail if api/openapi.json or the web types are out of date
 	$(PY)/python api/scripts/export_openapi.py --check
 	npm run api-types:check --workspace web
 
-check: lint fresh test ## Everything above, as CI runs it
+e2e: ## End-to-end tests of the whole app on this computer, at phone and desktop sizes
+	npm run e2e --workspace tests
+
+design: ## Design review: every screen and state on mock data, with axe and overflow checks
+	npm run design --workspace tests
+
+visual: ## Compare screenshots with the baselines, inside the Playwright container (needs Docker)
+	npm run visual --workspace tests
+
+visual-update: ## Make new screenshot baselines after an intended change; look at them before committing
+	npm run visual:update --workspace tests
+
+lighthouse: ## Lighthouse (mobile) on the production build served locally; fails below the targets
+	@tests/e2e/serve.sh >/dev/null 2>&1 & stack=$$!; trap 'kill $$stack 2>/dev/null' EXIT; \
+	for _ in $$(seq 120); do curl -sf http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done; \
+	cd tests && node lighthouse/run.ts
+
+check-fast: lint fresh test ## Lint, freshness and unit tests only
+
+check: check-fast e2e design visual lighthouse ## Everything, as CI runs it
 
 screenshots: ## README screenshots from the mock build
 	npm run screenshots --workspace tests

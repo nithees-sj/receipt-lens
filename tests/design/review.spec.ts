@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { SCREEN_STATES, type ScreenState } from './states';
+import { expect, test } from '@playwright/test';
+import { open, SCREEN_STATES } from './states';
 
 /**
  * The design review: every screen and state at a phone and a desktop width,
@@ -21,24 +21,6 @@ const WIDTHS = [
   { label: 'wide', width: 1536, height: 900, shot: false },
 ] as const;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-
-async function open(page: Page, state: ScreenState): Promise<void> {
-  const params = new URLSearchParams();
-  params.set('scenario', state.scenario ?? 'guest');
-  if (state.session) params.set('session', state.session);
-  const [path, query = ''] = state.path.split('?');
-  for (const [key, value] of new URLSearchParams(query)) params.set(key, value);
-  await page.goto(`${path ?? '/'}?${params.toString()}`);
-  await page.evaluate(() => document.fonts.ready);
-  if (state.scenario !== 'loading') await page.waitForLoadState('networkidle');
-  if (state.offline) {
-    await page.context().setOffline(true);
-    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
-  }
-  if (state.act) await state.act(page);
-  // Let any final paint and image decoding finish.
-  await page.waitForTimeout(300);
-}
 
 for (const state of SCREEN_STATES) {
   for (const size of WIDTHS) {

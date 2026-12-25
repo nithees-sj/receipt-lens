@@ -74,7 +74,17 @@ export function Banner({
 }
 
 /** A grey placeholder bar shown while something loads. Width is a share of the line. */
-export function Skeleton({ width = '100%', height }: { width?: string; height?: string }) {
+/** A loading placeholder. `inline` sits inside a line of text, so the line keeps its height. */
+export function Skeleton({
+  width = '100%',
+  height,
+  inline = false,
+}: {
+  width?: string;
+  height?: string;
+  inline?: boolean;
+}) {
   const style: CSSProperties = { width, ...(height ? { height } : {}) };
-  return <span className={styles.skeleton} style={style} aria-hidden="true" />;
+  const className = inline ? `${styles.skeleton} ${styles.inline}` : styles.skeleton;
+  return <span className={className} style={style} aria-hidden="true" />;
 }

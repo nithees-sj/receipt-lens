@@ -39,6 +39,8 @@ crash.log
 .env
 .env.*
 !.env.example
+# Mock mode settings: no secrets, needed by a fresh clone.
+!web/.env.mock
 *.pem
 
 # Editors and OS

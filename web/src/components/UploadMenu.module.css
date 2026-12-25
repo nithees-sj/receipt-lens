@@ -42,16 +42,6 @@
   background: var(--carbon-wash);
 }
 
-.camera {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .camera {
-    display: flex;
-  }
-}
-
 .samples {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

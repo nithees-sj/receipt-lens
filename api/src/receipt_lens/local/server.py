@@ -3,21 +3,30 @@
 - moto, in server mode, stands in for DynamoDB, S3, SQS, Cognito and Parameter Store;
 - an HTTP adapter turns each request into the event API Gateway would send, after checking
   the sign-in token the way the HTTP API's JWT authorizer does, and adds CloudFront's header;
-- a loop hands queue messages to the worker, as Lambda's SQS trigger would;
+- five worker processes take queue messages one at a time, as Lambda's SQS trigger does with
+  batch size 1 and maximum concurrency 5;
 - the janitor runs every 15 minutes.
+
+Powertools keeps each event's state on shared objects (the resolver, Logger, Metrics), which is
+safe because a Lambda instance handles one event at a time. So here too: API and janitor calls take
+turns, and each worker is its own process, like its own Lambda instance.
 
 The model is the fake reader unless READER=bedrock is set (which needs real AWS access).
 """
 
 import argparse
 import base64
+import contextlib
 import json
 import logging
+import multiprocessing
 import os
 import threading
 import time
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from multiprocessing.process import BaseProcess
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
@@ -27,6 +36,8 @@ from moto.server import ThreadedMotoServer
 
 PUBLIC = {("GET", "/api/health"), ("GET", "/api/status"), ("POST", "/api/guest")}
 REGION = "ap-south-1"
+WORKERS = 5  # the SQS trigger's maximum concurrency in AWS
+ONE_EVENT_AT_A_TIME = threading.Lock()  # as in one Lambda instance
 
 
 @dataclass(frozen=True)
@@ -35,6 +46,24 @@ class Settings:
     moto_port: int
     web_origin: str
     env_file: Path | None
+    config: dict[str, Any] = field(default_factory=dict)
+
+
+def config_changes(pairs: list[str]) -> dict[str, Any]:
+    """Turn `--set name=value` options into settings for /receipt-lens/config, checked."""
+    from receipt_lens.config import AppConfig  # noqa: PLC0415
+
+    changes: dict[str, Any] = {}
+    for pair in pairs:
+        name, sep, text = pair.partition("=")
+        if not sep or name not in AppConfig.model_fields:
+            raise SystemExit(f"--set needs NAME=VALUE with a setting from AppConfig, not {pair!r}")
+        try:
+            changes[name] = json.loads(text)
+        except json.JSONDecodeError:
+            changes[name] = text
+    AppConfig.model_validate(changes)
+    return changes
 
 
 class Authorizer:
@@ -142,7 +171,8 @@ def make_handler(authorizer: Authorizer, origin_secret: str) -> type[BaseHTTPReq
                 except UnicodeDecodeError:
                     event["body"] = base64.b64encode(raw).decode()
                     event["isBase64Encoded"] = True
-            response = handler(event, Context())
+            with ONE_EVENT_AT_A_TIME:
+                response = handler(event, Context())
             text = response.get("body") or ""
             self._send(
                 int(response["statusCode"]), dict(response.get("headers") or {}), text.encode()
@@ -154,7 +184,9 @@ def make_handler(authorizer: Authorizer, origin_secret: str) -> type[BaseHTTPReq
                 self.send_header(key, value)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
-            self.wfile.write(body)
+            # A browser may give up on a request (a cancelled poll, a closed tab) before the answer.
+            with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+                self.wfile.write(body)
 
         def __getattr__(self, name: str) -> Any:
             # Every method reaches the handler, as with API Gateway's catch-all route.
@@ -165,19 +197,20 @@ def make_handler(authorizer: Authorizer, origin_secret: str) -> type[BaseHTTPReq
     return Adapter
 
 
-def run_worker_loop(stop: threading.Event) -> None:
+def run_worker(parent: int) -> None:
+    """One worker process. It stops when the local server that started it is gone."""
     from receipt_lens.aws import clients  # noqa: PLC0415
     from receipt_lens.config import environment  # noqa: PLC0415
     from receipt_lens.handlers.worker import handler  # noqa: PLC0415
 
     queue = environment().queue_url
-    while not stop.is_set():
+    while os.getppid() == parent:
         try:
             found = (
                 clients()
                 .sqs.receive_message(
                     QueueUrl=queue,
-                    MaxNumberOfMessages=5,
+                    MaxNumberOfMessages=1,
                     WaitTimeSeconds=1,
                     MessageSystemAttributeNames=["All"],
                 )
@@ -202,7 +235,8 @@ def run_janitor_loop(stop: threading.Event, every_seconds: int = 900) -> None:
     from receipt_lens.handlers.janitor import handler  # noqa: PLC0415
 
     while not stop.wait(every_seconds):
-        handler({}, Context())
+        with ONE_EVENT_AT_A_TIME:
+            handler({}, Context())
 
 
 @dataclass
@@ -214,9 +248,13 @@ class LocalStack:
     env: dict[str, str]
     stop: threading.Event
     servers: tuple[ThreadedMotoServer, ThreadingHTTPServer]
+    workers: Sequence[BaseProcess]
 
     def close(self) -> None:
         self.stop.set()
+        for worker in self.workers:
+            worker.terminate()
+            worker.join()
         self.servers[1].shutdown()
         self.servers[0].stop()
 
@@ -245,7 +283,7 @@ def start(settings: Settings) -> LocalStack:
 
     aws.reset()
     config.environment.cache_clear()
-    env = create_all(browser_origin=settings.web_origin)
+    env = create_all(config=settings.config, browser_origin=settings.web_origin)
     secret = env.pop("ORIGIN_SECRET")
     os.environ.update(env)
     config.environment.cache_clear()
@@ -257,17 +295,25 @@ def start(settings: Settings) -> LocalStack:
     server = ThreadingHTTPServer(("127.0.0.1", settings.port), make_handler(authorizer, secret))
     stop = threading.Event()
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    threading.Thread(target=run_worker_loop, args=(stop,), daemon=True).start()
+    spawn = multiprocessing.get_context("spawn")  # a fresh interpreter, as a new Lambda instance
+    workers = [
+        spawn.Process(target=run_worker, args=(os.getpid(),), daemon=True) for _ in range(WORKERS)
+    ]
+    for worker in workers:
+        worker.start()
     threading.Thread(target=run_janitor_loop, args=(stop,), daemon=True).start()
     api_url = f"http://127.0.0.1:{server.server_address[1]}"
     if settings.env_file:
         settings.env_file.write_text(
             "# Written by the local backend each time it starts. Not committed.\n"
-            f"VITE_COGNITO_ENDPOINT={moto_url}/\n"
-            f"VITE_COGNITO_MEMBER_CLIENT_ID={env['MEMBER_CLIENT_ID']}\n",
+            "# Sign-in calls go through the website's own server (vite.config.ts) to moto, whose\n"
+            "# Cognito does not answer the browser's CORS check as AWS does.\n"
+            "VITE_COGNITO_ENDPOINT=/local-sign-in/\n"
+            f"VITE_COGNITO_MEMBER_CLIENT_ID={env['MEMBER_CLIENT_ID']}\n"
+            f"LOCAL_AWS_URL={moto_url}\n",
             encoding="utf-8",
         )
-    return LocalStack(api_url, moto_url, env, stop, (moto, server))
+    return LocalStack(api_url, moto_url, env, stop, (moto, server), workers)
 
 
 def main() -> None:
@@ -278,8 +324,18 @@ def main() -> None:
     parser.add_argument(
         "--env-file", type=Path, default=None, help="Write the web app's settings here"
     )
+    parser.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="Change one app setting, such as guests_per_ip_per_hour=100",
+    )
     args = parser.parse_args()
-    stack = start(Settings(args.port, args.moto_port, args.web_origin, args.env_file))
+    settings = Settings(
+        args.port, args.moto_port, args.web_origin, args.env_file, config_changes(args.set)
+    )
+    stack = start(settings)
     summary = {
         "api": stack.api_url,
         "storage_and_sign_in": stack.moto_url,

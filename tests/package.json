@@ -5,7 +5,10 @@
   "scripts": {
     "typecheck": "tsc -p .",
     "design": "playwright test --project=design",
-    "screenshots": "CURATE=1 playwright test --project=design curate"
+    "screenshots": "CURATE=1 playwright test --project=design curate",
+    "e2e": "playwright test -c e2e.config.ts",
+    "visual": "./visual/run.sh",
+    "visual:update": "./visual/run.sh --update-snapshots"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

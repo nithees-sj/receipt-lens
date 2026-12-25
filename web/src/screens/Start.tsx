@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { ApiProblem } from '../api/client';
 import { useSession } from '../auth/useSession';
 import { Button, ButtonLink } from '../components/Button';
@@ -16,12 +17,14 @@ export function Start() {
   const { status, startGuest, endedBecause } = useSession();
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const tryIt = async (): Promise<void> => {
     setStarting(true);
     setProblem(null);
     try {
       await startGuest();
+      void navigate('/bills');
     } catch (error) {
       setProblem(
         error instanceof ApiProblem

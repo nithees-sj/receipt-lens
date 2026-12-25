@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { useStatus } from '../api/queries';
-import type { LiveTest } from '../api/types';
+import type { LiveTest, Status } from '../api/types';
 import { ErrorState, Skeleton } from '../components/Feedback';
 import { formatMoment } from '../lib/dates';
 import styles from './Info.module.css';
@@ -11,13 +12,32 @@ function Unmeasured() {
   return <span className={styles.unmeasured}>{NOT_MEASURED}</span>;
 }
 
-function LiveTestFacts({ test }: { test: LiveTest | null }) {
-  if (!test) {
+const LIVE_TEST = (
+  <p>
+    The live test uploads 100 bills at once and checks that every one is read once, with none lost.
+  </p>
+);
+
+/** `test` is undefined while loading: a placeholder line, so nothing below it moves. */
+function LiveTestFacts({ test }: { test: LiveTest | null | undefined }) {
+  if (test === undefined) {
     return (
-      <p>
-        <Unmeasured />. The live test uploads 100 bills at once and checks that every one is read
-        once, with none lost.
-      </p>
+      <>
+        {LIVE_TEST}
+        <p>
+          <Skeleton width="12ch" inline />
+        </p>
+      </>
+    );
+  }
+  if (test === null) {
+    return (
+      <>
+        {LIVE_TEST}
+        <p>
+          <Unmeasured />.
+        </p>
+      </>
     );
   }
   return (
@@ -54,66 +74,64 @@ function LiveTestFacts({ test }: { test: LiveTest | null }) {
 
 export function BehindTheScenes() {
   const status = useStatus();
+  const data = status.data;
+  /** While loading, each value is a placeholder on the same line, so nothing below it moves. */
+  const shown = (pick: (s: Status) => ReactNode): ReactNode =>
+    data ? pick(data) : <Skeleton width="4ch" inline />;
 
-  let numbers;
-  if (status.isPending) {
-    numbers = (
-      <div role="status">
-        <span className="visually-hidden">Loading the numbers</span>
-        <Skeleton height="5rem" />
-      </div>
-    );
-  } else if (status.isError) {
-    numbers = (
-      <ErrorState
-        title="We could not load the numbers"
-        message={status.error.message}
-        onRetry={() => void status.refetch()}
-      />
-    );
-  } else {
-    const s = status.data;
-    numbers = (
-      <>
-        <dl className={styles.counts}>
-          <div className={styles.count}>
-            <dt>Waiting</dt>
-            <dd>{s.waiting}</dd>
-          </div>
-          <div className={styles.count}>
-            <dt>Being read</dt>
-            <dd>{s.reading}</dd>
-          </div>
-          <div className={styles.count}>
-            <dt>Done today</dt>
-            <dd>{s.doneToday}</dd>
-          </div>
-          <div className={styles.count}>
-            <dt>Failed today</dt>
-            <dd>{s.failedToday}</dd>
-          </div>
-        </dl>
-        <dl className={styles.facts}>
-          <dt>Average reading time today</dt>
-          <dd>
-            {s.averageReadMs === null ? (
+  const numbers = status.isError ? (
+    <ErrorState
+      title="We could not load the numbers"
+      message={status.error.message}
+      onRetry={() => void status.refetch()}
+    />
+  ) : (
+    <>
+      {status.isPending && (
+        <span role="status" className="visually-hidden">
+          Loading the numbers
+        </span>
+      )}
+      <dl className={styles.counts}>
+        <div className={styles.count}>
+          <dt>Waiting</dt>
+          <dd>{shown((s) => s.waiting)}</dd>
+        </div>
+        <div className={styles.count}>
+          <dt>Being read</dt>
+          <dd>{shown((s) => s.reading)}</dd>
+        </div>
+        <div className={styles.count}>
+          <dt>Done today</dt>
+          <dd>{shown((s) => s.doneToday)}</dd>
+        </div>
+        <div className={styles.count}>
+          <dt>Failed today</dt>
+          <dd>{shown((s) => s.failedToday)}</dd>
+        </div>
+      </dl>
+      <dl className={styles.facts}>
+        <dt>Average reading time today</dt>
+        <dd>
+          {shown((s) =>
+            s.averageReadMs === null ? (
               <Unmeasured />
             ) : (
               `${(s.averageReadMs / 1000).toFixed(1)} seconds`
-            )}
-          </dd>
-          <dt>Messages on the queue</dt>
-          <dd>{s.queueDepth ?? <Unmeasured />}</dd>
-          <dt>Set aside after five failed tries</dt>
-          <dd>{s.deadLetters ?? <Unmeasured />}</dd>
-        </dl>
-        <p className={styles.updated}>
-          Updated {formatMoment(s.measuredAt)}. This page refreshes every 10 seconds. Today means
-          today in India.
-        </p>
-      </>
-    );
-  }
+            ),
+          )}
+        </dd>
+        <dt>Messages on the queue</dt>
+        <dd>{shown((s) => s.queueDepth ?? <Unmeasured />)}</dd>
+        <dt>Set aside after five failed tries</dt>
+        <dd>{shown((s) => s.deadLetters ?? <Unmeasured />)}</dd>
+      </dl>
+      <p className={styles.updated}>
+        {data ? `Updated ${formatMoment(data.measuredAt)}. ` : 'Loading. '}This page refreshes every
+        10 seconds. Today means today in India.
+      </p>
+    </>
+  );
 
   return (
     <div className={page.page}>
@@ -128,7 +146,7 @@ export function BehindTheScenes() {
       </section>
       <section className={page.prose} aria-labelledby="live-test">
         <h2 id="live-test">Last live test</h2>
-        <LiveTestFacts test={status.data?.lastLiveTest ?? null} />
+        <LiveTestFacts test={data ? data.lastLiveTest : status.isError ? null : undefined} />
       </section>
       <section className={page.prose} aria-labelledby="path">
         <h2 id="path">The path of one bill</h2>

@@ -9,6 +9,10 @@
   line-height: 1.55;
   color: var(--carbon);
   font-variant-numeric: tabular-nums;
+  /* The stamp starts its landing at 1.8 times its size. Until it lands, which may wait until it
+     scrolls into view, that size must not make the page wider: on a phone the browser would zoom
+     out and push the bottom bar off screen. clip, unlike hidden, makes no scroll box. */
+  overflow-x: clip;
 }
 
 .sheet[data-paper='white'] {

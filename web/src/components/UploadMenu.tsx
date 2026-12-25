@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Button as AriaButton, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 import { useNavigate } from 'react-router';
 import samples from '../fixtures/samples.json';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useUploads } from '../hooks/useUploads';
 import { Button } from './Button';
 import { Dialog, DialogActions } from './Dialog';
@@ -26,6 +27,7 @@ export function AddBillsMenu({ className }: AddBillsMenuProps) {
   const files = useRef<HTMLInputElement>(null);
   const [picking, setPicking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const touchScreen = useMediaQuery('(pointer: coarse)');
 
   const add = (list: FileList | null): void => {
     const photos = [...(list ?? [])];
@@ -67,10 +69,13 @@ export function AddBillsMenu({ className }: AddBillsMenuProps) {
               if (key === 'sample') setPicking(true);
             }}
           >
-            <MenuItem id="camera" className={`${styles.item} ${styles.camera}`}>
-              <Icon name="camera" />
-              Take a photo
-            </MenuItem>
+            {/* Rendered, not hidden with CSS, so a hidden item can never take the focus. */}
+            {touchScreen && (
+              <MenuItem id="camera" className={styles.item}>
+                <Icon name="camera" />
+                Take a photo
+              </MenuItem>
+            )}
             <MenuItem id="files" className={styles.item}>
               <Icon name="photos" />
               Choose photos

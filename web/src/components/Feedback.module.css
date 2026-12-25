@@ -45,6 +45,11 @@
   background: var(--carbon-wash);
 }
 
+.inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
     animation: breathe 1.6s ease-in-out infinite;

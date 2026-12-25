@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { DropZone, isFileDropItem, type DropItem } from 'react-aria-components';
 import { Outlet, useParams, useSearchParams } from 'react-router';
 import { useBills, usePollUnfinished, type BillFilters } from '../api/queries';
-import { CATEGORIES, type BillState, type BillSummary, type Category } from '../api/types';
+import { CATEGORIES, type BillState, type Category } from '../api/types';
 import { DayGroup } from '../components/BillRow';
 import { Button, ButtonLink } from '../components/Button';
 import { EmptyState, ErrorState, Skeleton } from '../components/Feedback';
@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon';
 import { AddBillsMenu } from '../components/UploadMenu';
 import { useUploads, type Upload } from '../hooks/useUploads';
 import { addMonths, formatMonth, todayInIndia } from '../lib/dates';
+import { groupByDay } from '../lib/ledger';
 import { isUnfinished, STATE_ORDER, STATES } from '../lib/states';
 import styles from './Bills.module.css';
 
@@ -61,16 +62,6 @@ function useFilters(): [
     );
   };
   return [filters, change];
-}
-
-function groupByDay(bills: readonly BillSummary[]): [string, BillSummary[]][] {
-  const groups = new Map<string, BillSummary[]>();
-  for (const bill of bills) {
-    const list = groups.get(bill.effectiveDate) ?? [];
-    list.push(bill);
-    groups.set(bill.effectiveDate, list);
-  }
-  return [...groups.entries()];
 }
 
 function UploadLine({ upload }: { upload: Upload }) {
@@ -156,7 +147,10 @@ export function Bills() {
   const filtered = Object.keys(filters).length > 0;
   const activeFilters = [filters.month, filters.category, filters.state].filter(Boolean).length;
   const [filtersOpen, setFiltersOpen] = useState(activeFilters > 0);
-  const outlet: BillsOutlet = { orderedIds: all.map((bill) => bill.billId) };
+  // Previous and next follow the order on screen.
+  const outlet: BillsOutlet = {
+    orderedIds: groups.flatMap(([, dayBills]) => dayBills.map((bill) => bill.billId)),
+  };
 
   const onDrop = async (items: DropItem[]): Promise<void> => {
     const files = await Promise.all(
