@@ -42,7 +42,8 @@ $(TF):
 		https://releases.hashicorp.com/terraform/$(TF_VERSION)/terraform_$(TF_VERSION)_$(TF_PLATFORM).zip
 	curl -fsSL -o .tools/terraform-dl/SHA256SUMS \
 		https://releases.hashicorp.com/terraform/$(TF_VERSION)/terraform_$(TF_VERSION)_SHA256SUMS
-	cd .tools/terraform-dl && grep "_$(TF_PLATFORM).zip" SHA256SUMS | sed 's/ [^ ]*$$/  tf.zip/' | sha256sum -c -
+	cd .tools/terraform-dl && awk -v want="terraform_$(TF_VERSION)_$(TF_PLATFORM).zip" \
+		'$$2 == want { print $$1 "  tf.zip" }' SHA256SUMS | sha256sum --strict -c -
 	python3 -c "import zipfile; zipfile.ZipFile('.tools/terraform-dl/tf.zip').extract('terraform', '.tools')"
 	chmod +x $(TF)
 
